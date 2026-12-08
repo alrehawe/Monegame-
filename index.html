@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>عجلة الحظ</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+background:radial-gradient(circle at 50% 30%,#2b2f5c,#0e1024);font-family:Tahoma,Arial,sans-serif;color:#fff;user-select:none;padding:16px}
+input{font-size:20px;padding:14px;border-radius:12px;border:0;width:min(80vw,280px);text-align:center}
+#go{margin-top:12px;padding:14px 40px;font-size:20px;font-weight:bold;border:0;border-radius:30px;background:#ffd54a;cursor:pointer}
+#game{display:none;flex-direction:column;align-items:center}
+.wrap{position:relative;width:min(80vw,340px);aspect-ratio:1;margin-top:12px}
+.pointer{position:absolute;top:-14px;left:50%;transform:translateX(-50%);z-index:3;width:0;height:0;
+border-left:16px solid transparent;border-right:16px solid transparent;border-top:34px solid #ffd54a}
+#wheel{width:100%;height:100%;border-radius:50%;border:8px solid #ffd54a;position:relative;overflow:hidden;
+background:conic-gradient(from -45deg,#3a3f6b 0 90deg,#2e9e5b 90deg 180deg,#3a3f6b 180deg 270deg,#e5484d 270deg 360deg);
+transition:transform 6s cubic-bezier(.12,.6,.1,1)}
+.lbl{position:absolute;left:50%;top:50%;width:0;height:0}
+.lbl span{position:absolute;left:-40px;width:80px;text-align:center;font-size:32px;font-weight:bold;top:-135px}
+.hub{position:absolute;left:50%;top:50%;width:44px;height:44px;border-radius:50%;transform:translate(-50%,-50%);background:#ffd54a;border:4px solid #fff;z-index:2}
+#spin{margin-top:26px;padding:14px 56px;font-size:22px;font-weight:bold;border:0;border-radius:40px;background:#ffd54a;color:#222;cursor:pointer}
+#spin:disabled{background:#666;color:#aaa;cursor:not-allowed}
+#msg{margin-top:18px;min-height:34px;font-size:24px;font-weight:bold;text-align:center}
+.win{color:#5dff9a}.lose{color:#ffb4b4}
+</style>
+</head>
+<body>
+
+<div id="login" style="text-align:center">
+  <h1>🎡 عجلة الحظ</h1>
+  <input id="name" placeholder="اكتب اسمك" maxlength="30"><br>
+  <button id="go">دخول</button>
+</div>
+
+<div id="game">
+  <div id="who"></div>
+  <div class="wrap">
+    <div class="pointer"></div>
+    <div id="wheel">
+      <div class="lbl" style="transform:rotate(0deg)"><span>0</span></div>
+      <div class="lbl" style="transform:rotate(90deg)"><span>×1</span></div>
+      <div class="lbl" style="transform:rotate(180deg)"><span>0</span></div>
+      <div class="lbl" style="transform:rotate(270deg)"><span>×2</span></div>
+    </div>
+    <div class="hub"></div>
+  </div>
+  <button id="spin" disabled>ابدأ</button>
+  <div id="msg"></div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCPLaw2oEKdPeCYc5YrERgalJp__pr8zsQ",
+  authDomain: "monegame-93e58.firebaseapp.com",
+  databaseURL: "https://monegame-93e58-default-rtdb.firebaseio.com",
+  projectId: "monegame-93e58",
+  storageBucket: "monegame-93e58.firebasestorage.app",
+  messagingSenderId: "192979632184",
+  appId: "1:192979632184:web:8c219025009266e76e66cd"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
+const $ = id => document.getElementById(id);
+
+const SEG = { zero1: 0, x1: 90, zero2: 180, x2: 270 };
+let myKey = "";
+let data = {};
+let rotation = 0;
+let spinning = false;
+
+const cleanName = n => n.trim().replace(/[.$#\[\]\/]/g, "");
+
+$("go").onclick = async () => {
+  const name = cleanName($("name").value);
+  if (!name) return;
+  myKey = name;
+  localStorage.setItem("myName", name);
+  await signInAnonymously(auth);
+  try { await set(ref(db, `students/${myKey}/name`), name); } catch (e) {}
+  startGame();
+};
+
+if (localStorage.getItem("myName")) {
+  myKey = localStorage.getItem("myName");
+  signInAnonymously(auth).then(startGame);
+}
+
+function startGame() {
+  $("login").style.display = "none";
+  $("game").style.display = "flex";
+  onValue(ref(db, `students/${myKey}`), snap => {
+    data = snap.val() || {};
+    $("who").textContent = `👤 ${myKey}   ⭐ نقاطك: ${data.score || 0}`;
+    $("spin").disabled = !(data.armed && !data.used) || spinning;
+  });
+}
+
+$("spin").onclick = () => {
+  if (!(data.armed && !data.used) || spinning) return;
+  spinning = true;
+  $("spin").disabled = true;
+  $("msg").textContent = "";
+  const result = data.armed;
+
+  const center = result === "zero"
+    ? (Math.random() < 0.5 ? SEG.zero1 : SEG.zero2)
+    : SEG[result];
+
+  const offset = Math.random() * 64 - 32;
+  const target = ((-(center + offset)) % 360 + 360) % 360;
+  const current = ((rotation % 360) + 360) % 360;
+  let delta = target - current;
+  if (delta < 0) delta += 360;
+  rotation += 360 * (6 + Math.floor(Math.random() * 3)) + delta;
+  $("wheel").style.transform = `rotate(${rotation}deg)`;
+
+  setTimeout(async () => {
+    spinning = false;
+    await set(ref(db, `students/${myKey}/used`), true);
+    if (result === "zero") {
+      $("msg").textContent = "حاول مرة أخرى 🔁";
+      $("msg").className = "lose";
+    } else {
+      $("msg").textContent = "🎉 مبارك لقد ربحت " + (result === "x1" ? "×1" : "×2");
+      $("msg").className = "win";
+    }
+  }, 6200);
+};
+</script>
+</body>
+</html>
