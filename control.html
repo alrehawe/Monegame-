@@ -24,6 +24,11 @@ button.b{background:#6c8cff;color:#fff}
 </style>
 </head>
 <body>
+<script>
+function showErr(m){document.body.insertAdjacentHTML('afterbegin','<pre style="position:fixed;top:0;left:0;right:0;z-index:99;background:#400;color:#ff9;padding:8px;direction:ltr;white-space:pre-wrap;font-size:13px">'+m+'</pre>')}
+window.addEventListener('error',e=>showErr('ERR: '+(e.message||'load failed')+' @'+e.lineno),true);
+window.addEventListener('unhandledrejection',e=>showErr('PROMISE: '+(e.reason&&e.reason.message||e.reason)));
+</script>
 
 <div id="login">
   <h2>🔒 دخول المعلّم</h2>
@@ -172,7 +177,8 @@ const pair = () => {
 };
 
 function arm(key, armedF, usedF, countedF, mode) {
-  update(ref(db, `students/${key}`), { [armedF]: mode, [usedF]: false, [countedF]: false });
+  update(ref(db, `students/${key}`), { [armedF]: mode, [usedF]: false, [countedF]: false })
+    .catch(e => alert("فشل الحفظ: " + e.message));
 }
 
 $("reset").onclick = () => {
