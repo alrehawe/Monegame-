@@ -19,6 +19,11 @@ button.b{background:#6c8cff;color:#fff}
 .st{font-size:14px;color:#7dffb0}
 .av{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:#2b2f5c;font-size:22px;vertical-align:middle;margin-left:8px;overflow:hidden}
 .av img{width:100%;height:100%;object-fit:cover}
+.addbox{background:#1d1f33;border-radius:12px;padding:12px;margin:12px 0;text-align:center}
+.addbox input{background:#fff;color:#111;margin:3px;width:min(46vw,200px);direction:ltr;text-align:center}
+.cred{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;color:#cfd3ff;margin-bottom:4px}
+.cred span{direction:ltr;background:#ffffff14;border-radius:8px;padding:6px 10px;font-size:14px;user-select:all}
+.cred button{padding:4px 10px;font-size:13px;margin:0}
 .sec{margin-top:8px;padding-top:8px;border-top:1px solid #333}
 .sec .t{font-size:14px;color:#aaa;margin-bottom:2px}
 </style>
@@ -66,6 +71,7 @@ const auth = getAuth(app);
 const db = getDatabase(app);
 const $ = id => document.getElementById(id);
 
+
 const labels1 = { zero: "مفعّلة (صفر)", x1: "موافقة ×1", x2: "موافقة ×2" };
 const sym = { x0: "×0", x1: "×1", x2: "×2" };
 const reelsText = v => String(v).split(",").map(x => sym[x] || x).join("  ");
@@ -96,7 +102,8 @@ function listen() {
       $("list").innerHTML = '<p style="text-align:center;color:#999">ما في طلاب لسا</p>';
     }
 
-    for (const key in students) {
+    const keys = Object.keys(students).sort((a, b) => (students[a].name || a).localeCompare(students[b].name || b, "ar"));
+    for (const key of keys) {
       const s = students[key];
 
       // احتساب النقاط لكل عجلة (مرة واحدة فقط)
@@ -133,8 +140,18 @@ function listen() {
         im.src = s.photo;
         av.appendChild(im);
       } else {
-        av.textContent = s.avatar || "🙂";
+        av.textContent = (s.name || key).trim().charAt(0);
       }
+
+      // الإيميل + حالة التأكيد (تحت الأزرار)
+      const cr = document.createElement("div");
+      cr.className = "cred sec";
+      const em = document.createElement("span");
+      em.textContent = "📧 " + (s.email || "بدون إيميل (حساب قديم)");
+      const vf = document.createElement("span");
+      vf.textContent = s.verified ? "✅ الإيميل مؤكد" : "⏳ لم يؤكد الإيميل بعد";
+      vf.style.direction = "rtl";
+      cr.append(em, vf);
 
       const w1 = card.querySelector("#w1");
       const w2 = card.querySelector("#w2");
@@ -151,7 +168,8 @@ function listen() {
       addBtn(w2, "🎲 عشوائي", "", () => arm(key, "armed2", "used2", "counted2", Math.random() < 0.5 ? mixed3() : pair()));
       addBtn(w2, "تعطيل", "g", () => update(ref(db, `students/${key}`), { armed2: "", used2: false }));
 
-      addBtn(foot, "حذف الطالب", "r", () => remove(ref(db, `students/${key}`)));
+      addBtn(foot, "حذف الطالب", "r", () => { if (confirm("حذف " + (s.name || key) + "؟ (حسابه يبقى في Firebase Authentication)")) remove(ref(db, `students/${key}`)); });
+      card.appendChild(cr);
       $("list").appendChild(card);
     }
   });
