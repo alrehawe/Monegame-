@@ -11,19 +11,89 @@ background:radial-gradient(circle at 50% 30%,#2b2f5c,#0e1024);font-family:Tahoma
 input{font-size:20px;padding:14px;border-radius:12px;border:0;width:min(80vw,280px);text-align:center}
 #go{margin-top:12px;padding:14px 40px;font-size:20px;font-weight:bold;border:0;border-radius:30px;background:#ffd54a;cursor:pointer}
 #game{display:none;flex-direction:column;align-items:center}
+.tabs{display:flex;gap:8px;margin-bottom:10px}
+.tab{position:relative;padding:10px 22px;font-size:17px;font-weight:bold;border:2px solid #ffd54a;border-radius:24px;background:transparent;color:#ffd54a;cursor:pointer;font-family:inherit}
+.tab.active{background:#ffd54a;color:#222}
+.tab:disabled{opacity:.6;cursor:not-allowed}
+.tab .dot{display:none;position:absolute;top:-4px;left:-4px;width:14px;height:14px;border-radius:50%;background:#5dff9a;border:2px solid #0e1024}
+.tab.ready .dot{display:block}
 .wrap{position:relative;width:min(80vw,340px);aspect-ratio:1;margin-top:12px}
 .pointer{position:absolute;top:-14px;left:50%;transform:translateX(-50%);z-index:3;width:0;height:0;
 border-left:16px solid transparent;border-right:16px solid transparent;border-top:34px solid #ffd54a}
-#wheel{width:100%;height:100%;border-radius:50%;border:8px solid #ffd54a;position:relative;overflow:hidden;
-background:conic-gradient(from -45deg,#3a3f6b 0 90deg,#2e9e5b 90deg 180deg,#3a3f6b 180deg 270deg,#e5484d 270deg 360deg);
+.wheel{width:100%;height:100%;border-radius:50%;border:8px solid #ffd54a;position:relative;overflow:hidden;
 transition:transform 6s cubic-bezier(.12,.6,.1,1)}
+#wheel1{background:conic-gradient(from -45deg,#3a3f6b 0 90deg,#2e9e5b 90deg 180deg,#3a3f6b 180deg 270deg,#e5484d 270deg 360deg)}
+.reels{display:flex;gap:10px;justify-content:center;margin-top:24px;direction:ltr}
+.reelbox{position:relative;--s:min(27vw,112px);width:var(--s);height:var(--s)}
+.reelbox .pointer{top:-10px;border-left-width:9px;border-right-width:9px;border-top-width:20px}
+.reelbox .hub{width:calc(var(--s)*.16);height:calc(var(--s)*.16);border-width:3px}
+.reelbox .wheel{border-width:5px;background:conic-gradient(from -60deg,#2e9e5b 0 120deg,#3a3f6b 120deg 240deg,#e5484d 240deg 360deg)}
+.reelbox .lbl span{left:calc(var(--s)*-.2);width:calc(var(--s)*.4);font-size:calc(var(--s)*.2);top:calc(var(--s)*-.4)}
 .lbl{position:absolute;left:50%;top:50%;width:0;height:0}
 .lbl span{position:absolute;left:-40px;width:80px;text-align:center;font-size:32px;font-weight:bold;top:-135px}
 .hub{position:absolute;left:50%;top:50%;width:44px;height:44px;border-radius:50%;transform:translate(-50%,-50%);background:#ffd54a;border:4px solid #fff;z-index:2}
-#spin{margin-top:26px;padding:14px 56px;font-size:22px;font-weight:bold;border:0;border-radius:40px;background:#ffd54a;color:#222;cursor:pointer}
-#spin:disabled{background:#666;color:#aaa;cursor:not-allowed}
+.spin{margin-top:26px;padding:14px 56px;font-size:22px;font-weight:bold;border:0;border-radius:40px;background:#ffd54a;color:#222;cursor:pointer;font-family:inherit}
+.spin:disabled{background:#666;color:#aaa;cursor:not-allowed}
 #msg{margin-top:18px;min-height:34px;font-size:24px;font-weight:bold;text-align:center}
 .win{color:#5dff9a}.lose{color:#ffb4b4}
+.bar{display:flex;align-items:center;gap:10px;width:min(92vw,380px);margin-bottom:10px;background:#ffffff14;border-radius:40px;padding:6px 8px}
+.avatar{flex:none;width:52px;height:52px;border-radius:50%;border:3px solid #ffd54a;background:#2b2f5c center/cover no-repeat;font-size:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;overflow:hidden;color:#fff}
+.info{flex:1;min-width:0}
+#uname{font-weight:bold;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#uscore{font-size:14px;color:#ffd54a}
+.hbtn{flex:none;border:0;border-radius:20px;padding:10px 14px;font-weight:bold;font-family:inherit;font-size:15px;background:#ffd54a;color:#222;cursor:pointer}
+.ov{display:none;position:fixed;inset:0;background:#000b;z-index:10;align-items:center;justify-content:center;padding:14px}
+.ov.show{display:flex}
+.sheet{background:#1d1f33;border-radius:20px;padding:18px;width:min(94vw,400px);max-height:82vh;overflow:auto;text-align:center}
+.sheet h3{margin:0 0 12px}
+.sheet button{font-family:inherit}
+.big{width:96px;height:96px;font-size:52px;margin:0 auto 12px;cursor:default}
+.emojis{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:12px 0}
+.emojis button{font-size:26px;padding:6px;border:2px solid transparent;border-radius:12px;background:#ffffff14;cursor:pointer}
+.emojis button.sel{border-color:#ffd54a}
+.sbtn{display:block;width:100%;margin-top:10px;padding:12px;border:0;border-radius:14px;font-size:16px;font-weight:bold;cursor:pointer;background:#ffd54a;color:#222}
+.sbtn.g{background:#444;color:#fff}.sbtn.r{background:#e5484d;color:#fff}
+.sum{display:flex;justify-content:space-around;margin-bottom:12px}
+.sum div{background:#ffffff14;border-radius:12px;padding:8px 14px;font-size:14px}
+.sum b{display:block;font-size:22px;color:#ffd54a}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px;border-radius:12px;background:#ffffff0d;margin-bottom:6px;text-align:right;font-size:15px}
+.row small{display:block;color:#9aa;font-size:12px}
+.row .res{direction:ltr;font-weight:bold}
+.pp{font-weight:bold;min-width:36px;text-align:left}
+.pp.plus{color:#5dff9a}.pp.zero{color:#ffb4b4}
+.empty{color:#9aa;padding:20px}
+
+/* ---------- أنيميشن ---------- */
+button{transition:transform .12s ease,box-shadow .2s ease,filter .2s ease}
+button:not(:disabled):active{transform:scale(.92)}
+.spin{position:relative;overflow:hidden;box-shadow:0 6px 0 #c99a1f,0 10px 20px #0006}
+.spin:not(:disabled){animation:idlePulse 1.8s ease-in-out infinite}
+.spin:disabled{box-shadow:none;animation:none}
+.spin.pressed{animation:pop .45s ease}
+.spin.pressed::after{content:"";position:absolute;left:50%;top:50%;width:20px;height:20px;border-radius:50%;
+background:#fff9;transform:translate(-50%,-50%) scale(0);animation:ripple .6s ease-out}
+@keyframes idlePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes pop{0%{transform:scale(1)}30%{transform:scale(.88)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes ripple{to{transform:translate(-50%,-50%) scale(14);opacity:0}}
+
+.wrap.spinning,.reelbox.spinning{animation:glow 1s ease-in-out infinite}
+.wrap.spinning .pointer,.reelbox.spinning .pointer{animation:tick .16s linear infinite;transform-origin:50% 0}
+.wrap.spinning .hub,.reelbox.spinning .hub{animation:hubPulse .5s ease-in-out infinite alternate}
+@keyframes glow{0%,100%{filter:drop-shadow(0 0 6px #ffd54a66)}50%{filter:drop-shadow(0 0 22px #ffd54add)}}
+@keyframes tick{0%,100%{transform:translateX(-50%) rotate(-9deg)}50%{transform:translateX(-50%) rotate(9deg)}}
+@keyframes hubPulse{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(-50%,-50%) scale(1.25)}}
+
+#msg.fx-win{animation:msgWin .7s cubic-bezier(.2,1.6,.4,1)}
+#msg.fx-lose{animation:msgLose .5s ease}
+@keyframes msgWin{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes msgLose{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+
+.confetti{position:fixed;top:-20px;width:10px;height:14px;z-index:50;pointer-events:none;
+animation:fall var(--d) ease-in forwards}
+@keyframes fall{to{transform:translate(var(--x),105vh) rotate(var(--r));opacity:.9}}
+.sheet{animation:sheetIn .25s ease}
+@keyframes sheetIn{from{transform:translateY(20px) scale(.95);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.spin:not(:disabled),.wrap.spinning,.reelbox.spinning,.confetti{animation:none}}
 </style>
 </head>
 <body>
@@ -35,25 +105,90 @@ transition:transform 6s cubic-bezier(.12,.6,.1,1)}
 </div>
 
 <div id="game">
-  <div id="who"></div>
-  <div class="wrap">
-    <div class="pointer"></div>
-    <div id="wheel">
-      <div class="lbl" style="transform:rotate(0deg)"><span>0</span></div>
-      <div class="lbl" style="transform:rotate(90deg)"><span>×1</span></div>
-      <div class="lbl" style="transform:rotate(180deg)"><span>0</span></div>
-      <div class="lbl" style="transform:rotate(270deg)"><span>×2</span></div>
-    </div>
-    <div class="hub"></div>
+  <div class="tabs">
+    <button class="tab active" id="tab1">🎡 العجلة 1<span class="dot"></span></button>
+    <button class="tab" id="tab2">🎯 العجلة 2<span class="dot"></span></button>
   </div>
-  <button id="spin" disabled>ابدأ</button>
+  <div class="bar">
+    <button class="avatar" id="avatarBtn" title="الملف الشخصي"></button>
+    <div class="info"><div id="uname"></div><div id="uscore"></div></div>
+    <button class="hbtn" id="histBtn">📜 سجل</button>
+  </div>
+
+  <!-- العجلة 1 (الأصلية) -->
+  <div id="box1" style="display:flex;flex-direction:column;align-items:center">
+    <div class="wrap">
+      <div class="pointer"></div>
+      <div id="wheel1" class="wheel">
+        <div class="lbl" style="transform:rotate(0deg)"><span>0</span></div>
+        <div class="lbl" style="transform:rotate(90deg)"><span>×1</span></div>
+        <div class="lbl" style="transform:rotate(180deg)"><span>0</span></div>
+        <div class="lbl" style="transform:rotate(270deg)"><span>×2</span></div>
+      </div>
+      <div class="hub"></div>
+    </div>
+    <button id="spin1" class="spin" disabled>ابدأ</button>
+  </div>
+
+  <!-- العجلة 2: ثلاث عجلات صغيرة تدور معاً -->
+  <div id="box2" style="display:none;flex-direction:column;align-items:center">
+    <div class="reels">
+      <div class="reelbox"><div class="pointer"></div>
+        <div id="reel0" class="wheel">
+          <div class="lbl" style="transform:rotate(0deg)"><span>×1</span></div>
+          <div class="lbl" style="transform:rotate(120deg)"><span>×2</span></div>
+          <div class="lbl" style="transform:rotate(240deg)"><span>×0</span></div>
+        </div><div class="hub"></div></div>
+      <div class="reelbox"><div class="pointer"></div>
+        <div id="reel1" class="wheel">
+          <div class="lbl" style="transform:rotate(0deg)"><span>×1</span></div>
+          <div class="lbl" style="transform:rotate(120deg)"><span>×2</span></div>
+          <div class="lbl" style="transform:rotate(240deg)"><span>×0</span></div>
+        </div><div class="hub"></div></div>
+      <div class="reelbox"><div class="pointer"></div>
+        <div id="reel2" class="wheel">
+          <div class="lbl" style="transform:rotate(0deg)"><span>×1</span></div>
+          <div class="lbl" style="transform:rotate(120deg)"><span>×2</span></div>
+          <div class="lbl" style="transform:rotate(240deg)"><span>×0</span></div>
+        </div><div class="hub"></div></div>
+    </div>
+    <button id="spin2" class="spin" disabled>ابدأ</button>
+  </div>
+
   <div id="msg"></div>
+</div>
+
+<!-- الملف الشخصي -->
+<div class="ov" id="profile">
+  <div class="sheet">
+    <h3>👤 ملفي الشخصي</h3>
+    <div class="avatar big" id="bigAv"></div>
+    <div id="pname" style="font-weight:bold"></div>
+    <div class="emojis" id="emojis"></div>
+    <button class="sbtn" id="pickPhoto">📷 اختيار صورة من الجهاز</button>
+    <input type="file" id="file" accept="image/*" style="display:none">
+    <button class="sbtn g" id="closeProfile">إغلاق</button>
+    <button class="sbtn r" id="logout">تبديل الحساب / خروج</button>
+  </div>
+</div>
+
+<!-- سجل الأرباح -->
+<div class="ov" id="history">
+  <div class="sheet">
+    <h3>📜 سجل الأرباح</h3>
+    <div class="sum">
+      <div><b id="hTotal">0</b>مجموع النقاط</div>
+      <div><b id="hCount">0</b>عدد اللعبات</div>
+    </div>
+    <div id="hList"></div>
+    <button class="sbtn g" id="closeHistory">إغلاق</button>
+  </div>
 </div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+import { getDatabase, ref, set, update, push, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCPLaw2oEKdPeCYc5YrERgalJp__pr8zsQ",
@@ -70,70 +205,224 @@ const auth = getAuth(app);
 const db = getDatabase(app);
 const $ = id => document.getElementById(id);
 
-const SEG = { zero1: 0, x1: 90, zero2: 180, x2: 270 };
+// إعدادات كل عجلة: أسماء الحقول في قاعدة البيانات + زوايا الأقسام
+const W = {
+  1: { armed: "armed",  used: "used",  seg: { zero1: 0, x1: 90, zero2: 180, x2: 270 }, spread: 32 },
+  2: { armed: "armed2", used: "used2", seg: { x1: 0, x2: 120, x0: 240 },               spread: 40 }
+};
+
 let myKey = "";
 let data = {};
-let rotation = 0;
+let rotation = { 1: 0, 2: 0 };
+let reelRot = [0, 0, 0];
 let spinning = false;
+let current = 1;
 
 const cleanName = n => n.trim().replace(/[.$#\[\]\/]/g, "");
 
-$("go").onclick = async () => {
-  const name = cleanName($("name").value);
-  if (!name) return;
-  myKey = name;
-  localStorage.setItem("myName", name);
-  await signInAnonymously(auth);
-  try { await set(ref(db, `students/${myKey}/name`), name); } catch (e) {}
-  startGame();
-};
+// ---- حفظ الاسم: مرة واحدة فقط (localStorage + كوكي احتياطي) ----
+function setCookie(k, v) { document.cookie = `${k}=${encodeURIComponent(v)};max-age=31536000;path=/;SameSite=Lax`; }
+function getCookie(k) {
+  const m = document.cookie.match(new RegExp("(?:^|; )" + k + "=([^;]*)"));
+  return m ? decodeURIComponent(m[1]) : "";
+}
+function saveName(n) {
+  try { localStorage.setItem("myName", n); } catch (e) {}
+  setCookie("myName", n);
+}
+function loadName() {
+  let n = "";
+  try { n = localStorage.getItem("myName") || ""; } catch (e) {}
+  return n || getCookie("myName");
+}
+function forgetName() {
+  try { localStorage.removeItem("myName"); } catch (e) {}
+  setCookie("myName", "");
+  document.cookie = "myName=;max-age=0;path=/";
+}
 
-if (localStorage.getItem("myName")) {
-  myKey = localStorage.getItem("myName");
-  signInAnonymously(auth).then(startGame);
+async function login(name) {
+  myKey = name;
+  saveName(name);
+  await signInAnonymously(auth);
+  startGame();
+}
+
+$("go").onclick = () => {
+  const name = cleanName($("name").value);
+  if (name) login(name).catch(() => { $("name").placeholder = "حصل خطأ، جرّب مرة ثانية"; });
+};
+$("name").addEventListener("keydown", e => { if (e.key === "Enter") $("go").click(); });
+
+// دخول تلقائي إذا الاسم محفوظ
+const savedName = loadName();
+if (savedName) {
+  login(savedName).catch(() => { $("login").style.display = ""; });
+  $("login").style.display = "none";
+}
+
+// ---- التبديل بين العجلات (العجلة 1 تفتح تلقائياً) ----
+function showWheel(n) {
+  if (spinning) return;
+  current = n;
+  $("box1").style.display = n === 1 ? "flex" : "none";
+  $("box2").style.display = n === 2 ? "flex" : "none";
+  $("tab1").classList.toggle("active", n === 1);
+  $("tab2").classList.toggle("active", n === 2);
+  $("msg").textContent = "";
+}
+$("tab1").onclick = () => showWheel(1);
+$("tab2").onclick = () => showWheel(2);
+
+const isReady = n => !!(data[W[n].armed] && !data[W[n].used]);
+
+const EMOJIS = ["😎","🦁","🐯","🦊","🐼","🐸","🦄","🐵","🚀","⚽","🎮","👑"];
+
+function paintAvatar(el) {
+  if (data.photo && String(data.photo).startsWith("data:image/")) {
+    el.style.backgroundImage = `url("${data.photo}")`;
+    el.textContent = "";
+  } else {
+    el.style.backgroundImage = "none";
+    el.textContent = data.avatar || "🙂";
+  }
+}
+
+function refreshUI() {
+  $("uname").textContent = myKey;
+  $("uscore").textContent = `⭐ نقاطك: ${data.score || 0}`;
+  paintAvatar($("avatarBtn"));
+  paintAvatar($("bigAv"));
+  $("pname").textContent = myKey;
+  document.querySelectorAll(".emojis button").forEach(b => b.classList.toggle("sel", !data.photo && b.textContent === data.avatar));
+  for (const n of [1, 2]) {
+    $("spin" + n).disabled = !isReady(n) || spinning;
+    $("tab" + n).classList.toggle("ready", isReady(n));
+    $("tab" + n).disabled = spinning;
+  }
+  renderHistory();
 }
 
 function startGame() {
   $("login").style.display = "none";
   $("game").style.display = "flex";
+  showWheel(1);
   onValue(ref(db, `students/${myKey}`), snap => {
+    // إذا انحذف سجل الطالب من لوحة المعلم نرجّع اسمه تلقائياً
+    if (!snap.exists()) { set(ref(db, `students/${myKey}/name`), myKey).catch(() => {}); }
     data = snap.val() || {};
-    $("who").textContent = `👤 ${myKey}   ⭐ نقاطك: ${data.score || 0}`;
-    $("spin").disabled = !(data.armed && !data.used) || spinning;
+    refreshUI();
   });
 }
 
-$("spin").onclick = () => {
-  if (!(data.armed && !data.used) || spinning) return;
-  spinning = true;
-  $("spin").disabled = true;
-  $("msg").textContent = "";
-  const result = data.armed;
-
-  const center = result === "zero"
-    ? (Math.random() < 0.5 ? SEG.zero1 : SEG.zero2)
-    : SEG[result];
-
-  const offset = Math.random() * 64 - 32;
-  const target = ((-(center + offset)) % 360 + 360) % 360;
-  const current = ((rotation % 360) + 360) % 360;
-  let delta = target - current;
-  if (delta < 0) delta += 360;
-  rotation += 360 * (6 + Math.floor(Math.random() * 3)) + delta;
-  $("wheel").style.transform = `rotate(${rotation}deg)`;
-
-  setTimeout(async () => {
-    spinning = false;
-    await set(ref(db, `students/${myKey}/used`), true);
-    if (result === "zero") {
-      $("msg").textContent = "حاول مرة أخرى 🔁";
-      $("msg").className = "lose";
-    } else {
-      $("msg").textContent = "🎉 مبارك لقد ربحت " + (result === "x1" ? "×1" : "×2");
-      $("msg").className = "win";
-    }
-  }, 6200);
+// ---- الملف الشخصي ----
+const EMO = $("emojis");
+EMOJIS.forEach(e => {
+  const b = document.createElement("button");
+  b.textContent = e;
+  b.onclick = () => update(ref(db, `students/${myKey}`), { avatar: e, photo: "" });
+  EMO.appendChild(b);
+});
+$("avatarBtn").onclick = () => $("profile").classList.add("show");
+$("closeProfile").onclick = () => $("profile").classList.remove("show");
+$("pickPhoto").onclick = () => $("file").click();
+$("file").onchange = e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const S = 96, c = document.createElement("canvas");
+      c.width = c.height = S;
+      const m = Math.min(img.width, img.height);
+      c.getContext("2d").drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, S, S);
+      update(ref(db, `students/${myKey}`), { photo: c.toDataURL("image/jpeg", 0.75), avatar: "" });
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(f);
+  e.target.value = "";
 };
-</script>
-</body>
-</html>
+$("logout").onclick = () => {
+  if (confirm("تبديل الحساب؟ ستحتاج لكتابة اسمك من جديد.")) { forgetName(); location.reload(); }
+};
+
+// ---- سجل الأرباح ----
+$("histBtn").onclick = () => $("history").classList.add("show");
+$("closeHistory").onclick = () => $("history").classList.remove("show");
+
+const sym = { x0: "×0", x1: "×1", x2: "×2" };
+function renderHistory() {
+  const items = Object.values(data.history || {}).sort((a, b) => b.t - a.t).slice(0, 60);
+  $("hTotal").textContent = data.score || 0;
+  $("hCount").textContent = Object.keys(data.history || {}).length;
+  const box = $("hList");
+  box.innerHTML = "";
+  if (!items.length) { box.innerHTML = '<div class="empty">ما في ألعاب بعد</div>'; return; }
+  for (const it of items) {
+    const row = document.createElement("div");
+    row.className = "row";
+    const when = new Date(it.t).toLocaleString("ar", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    const res = it.w === 2
+      ? String(it.r).split(",").map(x => sym[x] || x).join(" ")
+      : (it.r === "zero" ? "0" : (sym[it.r] || it.r));
+    row.innerHTML = `<div><b>${it.w === 2 ? "🎯 العجلة 2" : "🎡 العجلة 1"}</b><small></small></div>
+      <div class="res"></div><div class="pp ${it.p > 0 ? "plus" : "zero"}"></div>`;
+    row.querySelector("small").textContent = when;
+    row.querySelector(".res").textContent = res;
+    row.querySelector(".pp").textContent = it.p > 0 ? "+" + it.p : "0";
+    box.appendChild(row);
+  }
+}
+
+// تسجيل نتيجة لعبة في السجل
+async function logPlay(w, r, p) {
+  try { await push(ref(db, `students/${myKey}/history`), { t: Date.now(), w, r, p }); } catch (e) {}
+}
+
+// ---- مؤثرات الحركة ----
+function pressFx(n) {
+  const b = $("spin" + n);
+  b.classList.remove("pressed"); void b.offsetWidth; b.classList.add("pressed");
+  b.textContent = "🎡 يدور...";
+  if (navigator.vibrate) navigator.vibrate(40);
+  document.querySelectorAll(n === 1 ? "#box1 .wrap" : "#box2 .reelbox").forEach(e => e.classList.add("spinning"));
+}
+function endFx(n) {
+  $("spin" + n).textContent = "ابدأ";
+  document.querySelectorAll(".spinning").forEach(e => e.classList.remove("spinning"));
+}
+function resultFx(win) {
+  const m = $("msg");
+  m.classList.remove("fx-win", "fx-lose"); void m.offsetWidth;
+  m.classList.add(win ? "fx-win" : "fx-lose");
+  if (win) { confetti(); if (navigator.vibrate) navigator.vibrate([80, 40, 80]); }
+}
+function confetti() {
+  const colors = ["#ffd54a", "#5dff9a", "#ff6b6b", "#6c8cff", "#fff", "#ff9ff3"];
+  for (let i = 0; i < 70; i++) {
+    const c = document.createElement("div");
+    c.className = "confetti";
+    c.style.left = Math.random() * 100 + "vw";
+    c.style.background = colors[i % colors.length];
+    c.style.setProperty("--d", 1.8 + Math.random() * 1.6 + "s");
+    c.style.setProperty("--x", (Math.random() * 160 - 80) + "px");
+    c.style.setProperty("--r", (Math.random() * 900 - 450) + "deg");
+    c.style.borderRadius = Math.random() < .4 ? "50%" : "2px";
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 3600);
+  }
+}
+
+$("spin1").onclick = () => spin(1);
+$("spin2").onclick = () => spin(2);
+
+function spin(n) {
+  if (!isReady(n) || spinning) return;
+  if (n === 2) return spinReels();
+  const cfg = W[n];
+  spinning = true;
+  refreshUI();
+  pressFx(1);
+  $("m
