@@ -145,9 +145,7 @@ function listen() {
       addBtn(w1, "موافقة ×2", "", () => arm(key, "armed", "used", "counted", "x2"));
       addBtn(w1, "تعطيل", "g", () => update(ref(db, `students/${key}`), { armed: "", used: false }));
 
-      addBtn(w2, "٣ × ١", "b", () => arm(key, "armed2", "used2", "counted2", "x1,x1,x1"));
-      addBtn(w2, "٣ × ٢", "b", () => arm(key, "armed2", "used2", "counted2", "x2,x2,x2"));
-      addBtn(w2, "٣ × ٠", "b", () => arm(key, "armed2", "used2", "counted2", "x0,x0,x0"));
+      addBtn(w2, "٣ متشابهة", "b", () => arm(key, "armed2", "used2", "counted2", triple()));
       addBtn(w2, "٣ مختلفة", "b", () => arm(key, "armed2", "used2", "counted2", mixed3()));
       addBtn(w2, "٢ متشابهة", "b", () => arm(key, "armed2", "used2", "counted2", pair()));
       addBtn(w2, "🎲 عشوائي", "", () => arm(key, "armed2", "used2", "counted2", Math.random() < 0.5 ? mixed3() : pair()));
@@ -168,6 +166,8 @@ function addBtn(parent, text, cls, fn) {
 }
 
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+// ٣ رموز متطابقة (الرقم عشوائي)
+const triple = () => { const v = ["x0", "x1", "x2"][Math.floor(Math.random() * 3)]; return [v, v, v].join(","); };
 // ٣ رموز مختلفة
 const mixed3 = () => shuffle(["x0", "x1", "x2"]).join(",");
 // رمزان متشابهان + رمز مختلف
