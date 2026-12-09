@@ -11,11 +11,16 @@ input,button{font-family:inherit;font-size:16px;border:0;border-radius:8px;paddi
 button{background:#ffd54a;color:#222;font-weight:bold;cursor:pointer}
 button.g{background:#444;color:#fff}
 button.r{background:#e5484d;color:#fff}
+button.b{background:#6c8cff;color:#fff}
 #login{text-align:center;margin-top:15vh}
 #panel{display:none;max-width:700px;margin:auto}
 .card{background:#1d1f33;border-radius:12px;padding:12px;margin:10px 0}
 .top{display:flex;justify-content:space-between;font-size:18px;margin-bottom:6px}
 .st{font-size:14px;color:#7dffb0}
+.av{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:#2b2f5c;font-size:22px;vertical-align:middle;margin-left:8px;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.sec{margin-top:8px;padding-top:8px;border-top:1px solid #333}
+.sec .t{font-size:14px;color:#aaa;margin-bottom:2px}
 </style>
 </head>
 <body>
@@ -39,7 +44,7 @@ button.r{background:#e5484d;color:#fff}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import { getDatabase, ref, update, remove, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+import { getDatabase, ref, update, remove, onValue, increment } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCPLaw2oEKdPeCYc5YrERgalJp__pr8zsQ",
@@ -55,7 +60,17 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getDatabase(app);
 const $ = id => document.getElementById(id);
-const labels = { zero: "مفعّلة (صفر)", x1: "موافقة ×1", x2: "موافقة ×2" };
+
+const labels1 = { zero: "مفعّلة (صفر)", x1: "موافقة ×1", x2: "موافقة ×2" };
+const sym = { x0: "×0", x1: "×1", x2: "×2" };
+const reelsText = v => String(v).split(",").map(x => sym[x] || x).join("  ");
+const kind = v => {
+  const r = String(v).split(",");
+  if (r[0] === r[1] && r[1] === r[2]) return "٣ متطابقة";
+  if (new Set(r).size === 2) return "٢ متطابقة + ١ مختلفة";
+  return "٣ مختلفة";
+};
+const pts = { zero: 0, x0: 0, x1: 1, x2: 2 };
 
 $("ok").onclick = async () => {
   try {
@@ -79,38 +94,85 @@ function listen() {
     for (const key in students) {
       const s = students[key];
 
+      // احتساب النقاط لكل عجلة (مرة واحدة فقط)
+      const upd = {};
+      let add = 0;
       if (s.used && s.armed && !s.counted) {
-        const add = s.armed === "x1" ? 1 : s.armed === "x2" ? 2 : 0;
-        update(ref(db, `students/${key}`), { counted: true, score: (s.score || 0) + add });
+        add += pts[s.armed] || 0;
+        upd.counted = true;
+      }
+      if (s.used2 && s.armed2 && !s.counted2) {
+        const r2 = String(s.armed2).split(",");
+        if (r2.length === 3 && r2[0] === r2[1] && r2[1] === r2[2]) add += pts[r2[0]] || 0;
+        upd.counted2 = true;
+      }
+      if (Object.keys(upd).length) {
+        upd.score = increment(add);
+        update(ref(db, `students/${key}`), upd);
       }
 
-      const state = !s.armed ? "معطّلة" : s.used ? "تم الاستخدام" : labels[s.armed];
+      const state1 = !s.armed ? "معطّلة" : s.used ? "تم الاستخدام" : labels1[s.armed];
+      const state2 = !s.armed2 ? "معطّلة"
+        : (s.used2 ? "تم الاستخدام: " : "جاهزة: ") + reelsText(s.armed2) + " (" + kind(s.armed2) + ")";
+
       const card = document.createElement("div");
       card.className = "card";
-      card.innerHTML = `<div class="top"><b></b><span>⭐ ${s.score || 0}</span></div>
-                        <div class="st">الحالة: ${state}</div>`;
+      card.innerHTML = `<div class="top"><span><span class="av"></span><b></b></span><span>⭐ ${s.score || 0} · 🎮 ${Object.keys(s.history || {}).length}</span></div>
+        <div class="sec" id="w1"><div class="t">🎡 العجلة 1 — الحالة: <span class="st">${state1}</span></div></div>
+        <div class="sec" id="w2"><div class="t">🎯 العجلة 2 — الحالة: <span class="st">${state2}</span></div></div>
+        <div class="sec"></div>`;
       card.querySelector("b").textContent = s.name || key;
+      const av = card.querySelector(".av");
+      if (s.photo && String(s.photo).startsWith("data:image/")) {
+        const im = document.createElement("img");
+        im.src = s.photo;
+        av.appendChild(im);
+      } else {
+        av.textContent = s.avatar || "🙂";
+      }
 
-      addBtn(card, "تفعيل (صفر)", "", () => arm(key, "zero"));
-      addBtn(card, "موافقة ×1", "", () => arm(key, "x1"));
-      addBtn(card, "موافقة ×2", "", () => arm(key, "x2"));
-      addBtn(card, "تعطيل", "g", () => update(ref(db, `students/${key}`), { armed: "", used: false }));
-      addBtn(card, "حذف", "r", () => remove(ref(db, `students/${key}`)));
+      const w1 = card.querySelector("#w1");
+      const w2 = card.querySelector("#w2");
+      const foot = card.lastElementChild;
+
+      addBtn(w1, "تفعيل (صفر)", "", () => arm(key, "armed", "used", "counted", "zero"));
+      addBtn(w1, "موافقة ×1", "", () => arm(key, "armed", "used", "counted", "x1"));
+      addBtn(w1, "موافقة ×2", "", () => arm(key, "armed", "used", "counted", "x2"));
+      addBtn(w1, "تعطيل", "g", () => update(ref(db, `students/${key}`), { armed: "", used: false }));
+
+      addBtn(w2, "٣ × ١", "b", () => arm(key, "armed2", "used2", "counted2", "x1,x1,x1"));
+      addBtn(w2, "٣ × ٢", "b", () => arm(key, "armed2", "used2", "counted2", "x2,x2,x2"));
+      addBtn(w2, "٣ × ٠", "b", () => arm(key, "armed2", "used2", "counted2", "x0,x0,x0"));
+      addBtn(w2, "٣ مختلفة", "b", () => arm(key, "armed2", "used2", "counted2", mixed3()));
+      addBtn(w2, "٢ متشابهة", "b", () => arm(key, "armed2", "used2", "counted2", pair()));
+      addBtn(w2, "🎲 عشوائي", "", () => arm(key, "armed2", "used2", "counted2", Math.random() < 0.5 ? mixed3() : pair()));
+      addBtn(w2, "تعطيل", "g", () => update(ref(db, `students/${key}`), { armed2: "", used2: false }));
+
+      addBtn(foot, "حذف الطالب", "r", () => remove(ref(db, `students/${key}`)));
       $("list").appendChild(card);
     }
   });
 }
 
-function addBtn(card, text, cls, fn) {
+function addBtn(parent, text, cls, fn) {
   const b = document.createElement("button");
   b.textContent = text;
   if (cls) b.className = cls;
   b.onclick = fn;
-  card.appendChild(b);
+  parent.appendChild(b);
 }
 
-function arm(key, mode) {
-  update(ref(db, `students/${key}`), { armed: mode, used: false, counted: false });
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+// ٣ رموز مختلفة
+const mixed3 = () => shuffle(["x0", "x1", "x2"]).join(",");
+// رمزان متشابهان + رمز مختلف
+const pair = () => {
+  const [p, q] = shuffle(["x0", "x1", "x2"]);
+  return shuffle([p, p, q]).join(",");
+};
+
+function arm(key, armedF, usedF, countedF, mode) {
+  update(ref(db, `students/${key}`), { [armedF]: mode, [usedF]: false, [countedF]: false });
 }
 
 $("reset").onclick = () => {
