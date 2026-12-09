@@ -97,6 +97,11 @@ animation:fall var(--d) ease-in forwards}
 </style>
 </head>
 <body>
+<script>
+function showErr(m){document.body.insertAdjacentHTML('afterbegin','<pre style="position:fixed;top:0;left:0;right:0;z-index:99;background:#400;color:#ff9;padding:8px;direction:ltr;white-space:pre-wrap;font-size:13px">'+m+'</pre>')}
+window.addEventListener('error',e=>showErr('ERR: '+(e.message||'load failed')+' @'+e.lineno),true);
+window.addEventListener('unhandledrejection',e=>showErr('PROMISE: '+(e.reason&&e.reason.message||e.reason)));
+</script>
 
 <div id="login" style="text-align:center">
   <h1>🎡 عجلة الحظ</h1>
@@ -250,7 +255,7 @@ async function login(name) {
 
 $("go").onclick = () => {
   const name = cleanName($("name").value);
-  if (name) login(name).catch(() => { $("name").placeholder = "حصل خطأ، جرّب مرة ثانية"; });
+  if (name) login(name).catch(e => alert("خطأ: " + e.message));
 };
 $("name").addEventListener("keydown", e => { if (e.key === "Enter") $("go").click(); });
 
@@ -425,4 +430,87 @@ function spin(n) {
   spinning = true;
   refreshUI();
   pressFx(1);
-  $("m
+  $("msg").textContent = "";
+  const result = data[cfg.armed];
+
+  let center;
+  if (n === 1 && result === "zero") {
+    center = Math.random() < 0.5 ? cfg.seg.zero1 : cfg.seg.zero2;
+  } else {
+    center = cfg.seg[result];
+  }
+  if (center === undefined) { spinning = false; refreshUI(); return; }
+
+  const offset = Math.random() * (cfg.spread * 2) - cfg.spread;
+  const target = ((-(center + offset)) % 360 + 360) % 360;
+  const cur = ((rotation[n] % 360) + 360) % 360;
+  let delta = target - cur;
+  if (delta < 0) delta += 360;
+  rotation[n] += 360 * (6 + Math.floor(Math.random() * 3)) + delta;
+  $("wheel" + n).style.transform = `rotate(${rotation[n]}deg)`;
+
+  setTimeout(async () => {
+    spinning = false;
+    endFx(1);
+    await set(ref(db, `students/${myKey}/${cfg.used}`), true);
+    await logPlay(1, result, result === "x1" ? 1 : result === "x2" ? 2 : 0);
+    if (result === "zero") {
+      $("msg").textContent = "حاول مرة أخرى 🔁";
+      $("msg").className = "lose"; resultFx(false);
+    } else if (result === "x0") {
+      $("msg").textContent = "للأسف ×0 😅 حظ أوفر";
+      $("msg").className = "lose"; resultFx(false);
+    } else {
+      $("msg").textContent = "🎉 مبارك لقد ربحت " + (result === "x1" ? "×1" : "×2");
+      $("msg").className = "win"; resultFx(true);
+    }
+    refreshUI();
+  }, 6200);
+}
+
+// ---- العجلة 2: ثلاث عجلات تدور معاً والنتيجة من المعلّم ----
+function spinReels() {
+  const cfg = W[2];
+  const result = String(data[cfg.armed]).split(",");   // مثال: "x1,x1,x1"
+  if (result.length !== 3 || result.some(r => cfg.seg[r] === undefined)) return;
+  spinning = true;
+  refreshUI();
+  pressFx(2);
+  $("msg").textContent = "";
+
+  const durations = [4, 5, 6];  // كل عجلة تقف بوقت مختلف
+  for (let i = 0; i < 3; i++) {
+    const el = $("reel" + i);
+    const center = cfg.seg[result[i]];
+    const offset = Math.random() * (cfg.spread * 2) - cfg.spread;
+    const target = ((-(center + offset)) % 360 + 360) % 360;
+    const cur = ((reelRot[i] % 360) + 360) % 360;
+    let delta = target - cur;
+    if (delta < 0) delta += 360;
+    reelRot[i] += 360 * (5 + i + Math.floor(Math.random() * 3)) + delta;
+    el.style.transitionDuration = durations[i] + "s";
+    el.style.transform = `rotate(${reelRot[i]}deg)`;
+  }
+
+  setTimeout(async () => {
+    spinning = false;
+    endFx(2);
+    await set(ref(db, `students/${myKey}/${cfg.used}`), true);
+    const same = result[0] === result[1] && result[1] === result[2];
+    await logPlay(2, result.join(","), same ? (result[0] === "x1" ? 1 : result[0] === "x2" ? 2 : 0) : 0);
+    if (same && result[0] !== "x0") {
+      $("msg").textContent = "🎉 مبارك! ثلاثة متطابقة، ربحت " + (result[0] === "x1" ? "×1" : "×2");
+      $("msg").className = "win"; resultFx(true);
+    } else if (same) {
+      $("msg").textContent = "ثلاثة ×0 😅 حظ أوفر";
+      $("msg").className = "lose"; resultFx(false);
+    } else {
+      $("msg").textContent = "غير متطابقة، حاول مرة أخرى 🔁";
+      $("msg").className = "lose"; resultFx(false);
+    }
+    refreshUI();
+  }, 6200);
+}
+</script>
+</body>
+</html>
