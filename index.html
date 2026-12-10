@@ -39,9 +39,10 @@ transition:transform 6s cubic-bezier(.12,.6,.1,1)}
 .bar{position:fixed;top:8px;left:8px;z-index:5;display:flex;align-items:center;gap:8px;max-width:min(80vw,300px);background:#ffffff22;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:40px;padding:4px 10px 4px 6px}
 .bar .avatar{width:40px;height:40px;font-size:20px;border-width:2px}
 .avatar{flex:none;width:52px;height:52px;border-radius:50%;border:3px solid #ffd54a;background:#2b2f5c center/cover no-repeat;font-size:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;overflow:hidden;color:#fff}
-.info{flex:1;min-width:0}
-#uname{font-weight:bold;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#uscore{font-size:12px;color:#ffd54a}
+.info{flex:1;min-width:0;display:flex;align-items:center;gap:6px}
+#uname{flex:1;min-width:0;font-weight:bold;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#uscore{flex:none;font-size:14px;font-weight:bold;background:#ffd54a;color:#222;border-radius:14px;padding:2px 9px}
+#uscore.bump{animation:pop .5s ease}
 .hbtn{flex:none;border:0;border-radius:20px;padding:8px 10px;font-weight:bold;font-family:inherit;font-size:13px;background:#ffd54a;color:#222;cursor:pointer}
 .ov{display:none;position:fixed;inset:0;background:#000b;z-index:10;align-items:center;justify-content:center;padding:14px}
 .ov.show{display:flex}
@@ -61,7 +62,8 @@ transition:transform 6s cubic-bezier(.12,.6,.1,1)}
 .row small{display:block;color:#9aa;font-size:12px}
 .row .res{direction:ltr;font-weight:bold}
 .pp{font-weight:bold;min-width:36px;text-align:left}
-.pp.plus{color:#5dff9a}.pp.zero{color:#ffb4b4}
+.pp.plus{color:#5dff9a}.pp.zero{color:#ffb4b4}.pp.neu{color:#cfd3ff}
+.tie{color:#cfd3ff}
 .empty{color:#9aa;padding:20px}
 
 /* ---------- أنيميشن ---------- */
@@ -107,7 +109,7 @@ window.addEventListener('unhandledrejection',e=>showErr('PROMISE: '+(e.reason&&e
 <div id="login" style="text-align:center;display:none">
   <h1>🎡 عجلة الحظ</h1>
   <input id="fname" placeholder="اسمك الكامل" maxlength="30" style="display:none;direction:rtl">
-  <input id="email" type="email" placeholder="ادخل ايميلك " autocomplete="username">
+  <input id="email" type="email" placeholder="إيميل المدرسة" autocomplete="username">
   <input id="pass" type="password" placeholder="كلمة السر" autocomplete="current-password">
   <button id="go" style="margin-top:14px">دخول</button>
   <div id="lerr" style="margin-top:10px;min-height:22px"></div>
@@ -197,7 +199,7 @@ window.addEventListener('unhandledrejection',e=>showErr('PROMISE: '+(e.reason&&e
   <div class="sheet">
     <h3>📜 سجل الأرباح</h3>
     <div class="sum">
-      <div><b id="hTotal">0</b>مجموع النقاط</div>
+      <div><b id="hTotal">0</b>عملاتي الآن</div>
       <div><b id="hCount">0</b>عدد اللعبات</div>
     </div>
     <div id="hList"></div>
@@ -286,7 +288,7 @@ $("go").onclick = async () => {
       const cred = await createUserWithEmailAndPassword(auth, email, pass);
       try {
         await updateProfile(cred.user, { displayName: name });
-        await set(ref(db, `students/${cred.user.uid}`), { name, email: cred.user.email, score: 0 });
+        await set(ref(db, `students/${cred.user.uid}`), { name, email: cred.user.email });
       } catch (e) {
         await cred.user.delete().catch(() => {});
         throw e;
@@ -364,7 +366,23 @@ function showWheel(n) {
 $("tab1").onclick = () => showWheel(1);
 $("tab2").onclick = () => showWheel(2);
 
-const isReady = n => !!(data[W[n].armed] && !data[W[n].used]);
+// الرصيد يُحسب من سجل لا يمكن تعديله: المعطى من المعلّم − الأدوار المدفوعة + نتائجها
+const OUTV = { w: 2, t: 1, l: 0 };                  // العملة تصير ×2 / ×1 / ×0
+const V2O = { w: "win", t: "tie", l: "lose" };
+let hold = -1;                                       // الدور الجاري (نتيجته مخفية لين تخلص العجلة)
+const paysCount = () => Object.keys(data.pay || {}).length;
+const resCount = () => Object.keys(data.res || {}).length;
+const hasPending = () => paysCount() > resCount();
+const slotsLeft = () => (data.slots ?? data.granted ?? 0) - paysCount();   // الأدوار اللي ضلت (بتزيد لحالها إذا ربح)
+function derivedCoins() {
+  let c = (data.granted || 0) - paysCount();
+  for (const k in (data.res || {})) {
+    if (Number(k) === hold) continue;
+    c += OUTV[data.res[k].v] || 0;
+  }
+  return c;
+}
+let lastCoins = null;
 
 function paintAvatar(el) {
   if (data.photo && String(data.photo).startsWith("data:image/")) {
@@ -378,15 +396,23 @@ function paintAvatar(el) {
 
 function refreshUI() {
   $("uname").textContent = data.name || "";
-  $("uscore").textContent = `⭐ ${data.score || 0}`;
+  const coins = derivedCoins();
+  $("uscore").textContent = `🪙 ${coins}`;
+  if (lastCoins !== null && coins !== lastCoins) {
+    $("uscore").classList.remove("bump"); void $("uscore").offsetWidth; $("uscore").classList.add("bump");
+  }
+  lastCoins = coins;
   paintAvatar($("avatarBtn"));
   paintAvatar($("bigAv"));
   $("pname").textContent = data.name || "";
   $("pmail").textContent = data.email || "";
+  const left = slotsLeft();
+  const ready = left >= 1 && !hasPending();
   for (const n of [1, 2]) {
-    $("spin" + n).disabled = !isReady(n) || spinning;
-    $("tab" + n).classList.toggle("ready", isReady(n));
+    $("spin" + n).disabled = !ready || spinning;
+    $("tab" + n).classList.toggle("ready", ready);
     $("tab" + n).disabled = spinning;
+    if (!spinning) $("spin" + n).textContent = left < 1 ? "🪙 ما عندك أدوار" : "ابدأ";
   }
   renderHistory();
 }
@@ -404,6 +430,7 @@ function startGame() {
     data = snap.val();
     if (!data.verified) set(ref(db, `students/${myKey}/verified`), true).catch(() => {});
     refreshUI();
+    maybeResume();
   }, err => alert("ما قدرت أقرأ بياناتك: " + err.message));
 }
 
@@ -438,11 +465,12 @@ $("logout").onclick = () => {
 $("histBtn").onclick = () => $("history").classList.add("show");
 $("closeHistory").onclick = () => $("history").classList.remove("show");
 
-const sym = { x0: "×0", x1: "×1", x2: "×2" };
+const OMTXT = { w: "×2", t: "×1", l: "×0" };
 function renderHistory() {
-  const items = Object.values(data.history || {}).sort((a, b) => b.t - a.t).slice(0, 60);
-  $("hTotal").textContent = data.score || 0;
-  $("hCount").textContent = Object.keys(data.history || {}).length;
+  const res = data.res || {};
+  const items = Object.keys(res).map(k => ({ n: Number(k), ...res[k] })).filter(it => it.n !== hold).sort((a, b) => b.n - a.n).slice(0, 60);
+  $("hTotal").textContent = derivedCoins();
+  $("hCount").textContent = items.length;
   const box = $("hList");
   box.innerHTML = "";
   if (!items.length) { box.innerHTML = '<div class="empty">ما في ألعاب بعد</div>'; return; }
@@ -450,21 +478,16 @@ function renderHistory() {
     const row = document.createElement("div");
     row.className = "row";
     const when = new Date(it.t).toLocaleString("ar", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-    const res = it.w === 2
-      ? String(it.r).split(",").map(x => sym[x] || x).join(" ")
-      : (it.r === "zero" ? "0" : (sym[it.r] || it.r));
+    const m = OMTXT[it.v] || "?";
+    const resTxt = it.w === 2 ? [m, m, m].join(" ") : m;
+    const d = (OUTV[it.v] || 0) - 1;
     row.innerHTML = `<div><b>${it.w === 2 ? "🎯 العجلة 2" : "🎡 العجلة 1"}</b><small></small></div>
-      <div class="res"></div><div class="pp ${it.p > 0 ? "plus" : "zero"}"></div>`;
+      <div class="res"></div><div class="pp ${d > 0 ? "plus" : d < 0 ? "zero" : "neu"}"></div>`;
     row.querySelector("small").textContent = when;
-    row.querySelector(".res").textContent = res;
-    row.querySelector(".pp").textContent = it.p > 0 ? "+" + it.p : "0";
+    row.querySelector(".res").textContent = resTxt;
+    row.querySelector(".pp").textContent = d > 0 ? "🪙+" + d : d < 0 ? "🪙" + d : "🪙0";
     box.appendChild(row);
   }
-}
-
-// تسجيل نتيجة لعبة في السجل
-async function logPlay(w, r, p) {
-  try { await push(ref(db, `students/${myKey}/history`), { t: Date.now(), w, r, p }); } catch (e) {}
 }
 
 // ---- مؤثرات الحركة ----
@@ -479,11 +502,18 @@ function endFx(n) {
   $("spin" + n).textContent = "ابدأ";
   document.querySelectorAll(".spinning").forEach(e => e.classList.remove("spinning"));
 }
-function resultFx(win) {
+function resultFx(kind) {
   const m = $("msg");
   m.classList.remove("fx-win", "fx-lose"); void m.offsetWidth;
-  m.classList.add(win ? "fx-win" : "fx-lose");
-  if (win) { confetti(); if (navigator.vibrate) navigator.vibrate([80, 40, 80]); }
+  m.classList.add(kind === "lose" ? "fx-lose" : "fx-win");
+  if (kind === "win") { confetti(); if (navigator.vibrate) navigator.vibrate([80, 40, 80]); }
+}
+function showOutcome(o) {
+  const m = $("msg");
+  if (o === "win") { m.textContent = "🎉 ربحت! عملتك صارت ×2"; m.className = "win"; }
+  else if (o === "tie") { m.textContent = "🤝 تعادل! رجعت عملتك ×1"; m.className = "tie"; }
+  else { m.textContent = "😅 خسرت العملة ×0"; m.className = "lose"; }
+  resultFx(o);
 }
 function confetti() {
   const colors = ["#ffd54a", "#5dff9a", "#ff6b6b", "#6c8cff", "#fff", "#ff9ff3"];
@@ -501,96 +531,89 @@ function confetti() {
   }
 }
 
-$("spin1").onclick = () => spin(1);
-$("spin2").onclick = () => spin(2);
+$("spin1").onclick = () => play(1);
+$("spin2").onclick = () => play(2);
 
-function spin(n) {
-  if (!isReady(n) || spinning) return;
-  if (n === 2) return spinReels();
-  const cfg = W[n];
-  spinning = true;
-  refreshUI();
-  pressFx(1);
-  $("msg").textContent = "";
-  const result = data[cfg.armed];
-
-  let center;
-  if (n === 1 && result === "zero") {
-    center = Math.random() < 0.5 ? cfg.seg.zero1 : cfg.seg.zero2;
-  } else {
-    center = cfg.seg[result];
+// يجرّب النتائج الثلاث: القواعد ما بتقبل إلا النتيجة الصحيحة المحفوظة عند المعلّم
+async function claim(n, w) {
+  for (const v of ["l", "t", "w"]) {
+    try {
+      await set(ref(db, `students/${myKey}/res/${n}`), { v, t: Date.now(), w });
+      return v;
+    } catch (e) { /* مو هاي النتيجة */ }
   }
-  if (center === undefined) { spinning = false; refreshUI(); return; }
+  throw new Error("تعذّر تسجيل النتيجة، تأكد من الإنترنت وأعد فتح الصفحة");
+}
 
-  const offset = Math.random() * (cfg.spread * 2) - cfg.spread;
-  const target = ((-(center + offset)) % 360 + 360) % 360;
-  const cur = ((rotation[n] % 360) + 360) % 360;
-  let delta = target - cur;
-  if (delta < 0) delta += 360;
-  rotation[n] += 360 * (6 + Math.floor(Math.random() * 3)) + delta;
-  $("wheel" + n).style.transform = `rotate(${rotation[n]}deg)`;
-
-  setTimeout(async () => {
-    spinning = false;
-    endFx(1);
-    await set(ref(db, `students/${myKey}/${cfg.used}`), true);
-    await logPlay(1, result, result === "x1" ? 1 : result === "x2" ? 2 : 0);
-    if (result === "zero") {
-      $("msg").textContent = "حاول مرة أخرى 🔁";
-      $("msg").className = "lose"; resultFx(false);
-    } else if (result === "x0") {
-      $("msg").textContent = "للأسف ×0 😅 حظ أوفر";
-      $("msg").className = "lose"; resultFx(false);
-    } else {
-      $("msg").textContent = "🎉 مبارك لقد ربحت " + (result === "x1" ? "×1" : "×2");
-      $("msg").className = "win"; resultFx(true);
-    }
+async function play(w, resumeN) {
+  if (spinning) return;
+  let n;
+  if (resumeN === undefined) {
+    if (slotsLeft() < 1 || hasPending()) return;
+    n = paysCount();
+  } else {
+    n = resumeN;
+  }
+  spinning = true;
+  hold = n;
+  refreshUI();
+  pressFx(w);
+  $("msg").textContent = "";
+  let v;
+  try {
+    if (resumeN === undefined) await set(ref(db, `students/${myKey}/pay/${n}`), true);   // تُخصم العملة
+    v = await claim(n, w);                                                              // وتُسجَّل النتيجة
+  } catch (e) {
+    spinning = false; hold = -1; endFx(w); refreshUI();
+    alert("ما قدرت أكمل الدور: " + e.message);
+    return;
+  }
+  animate(w, v);
+  setTimeout(() => {
+    spinning = false; hold = -1; endFx(w);
+    showOutcome(V2O[v]);
     refreshUI();
   }, 6200);
 }
 
-// ---- العجلة 2: ثلاث عجلات تدور معاً والنتيجة من المعلّم ----
-function spinReels() {
-  const cfg = W[2];
-  const result = String(data[cfg.armed]).split(",");   // مثال: "x1,x1,x1"
-  if (result.length !== 3 || result.some(r => cfg.seg[r] === undefined)) return;
-  spinning = true;
-  refreshUI();
-  pressFx(2);
-  $("msg").textContent = "";
+let resuming = false;
+function maybeResume() {
+  if (!spinning && !resuming && hasPending()) {
+    resuming = true;
+    play(current, paysCount() - 1).finally(() => { resuming = false; });
+  }
+}
 
-  const durations = [4, 5, 6];  // كل عجلة تقف بوقت مختلف
-  for (let i = 0; i < 3; i++) {
-    const el = $("reel" + i);
-    const center = cfg.seg[result[i]];
+function animate(w, v) {
+  const o = V2O[v];
+  if (w === 1) {
+    const cfg = W[1];
+    const center = o === "lose" ? (Math.random() < 0.5 ? cfg.seg.zero1 : cfg.seg.zero2) : (o === "tie" ? cfg.seg.x1 : cfg.seg.x2);
     const offset = Math.random() * (cfg.spread * 2) - cfg.spread;
     const target = ((-(center + offset)) % 360 + 360) % 360;
-    const cur = ((reelRot[i] % 360) + 360) % 360;
+    const cur = ((rotation[1] % 360) + 360) % 360;
     let delta = target - cur;
     if (delta < 0) delta += 360;
-    reelRot[i] += 360 * (5 + i + Math.floor(Math.random() * 3)) + delta;
-    el.style.transitionDuration = durations[i] + "s";
-    el.style.transform = `rotate(${reelRot[i]}deg)`;
-  }
-
-  setTimeout(async () => {
-    spinning = false;
-    endFx(2);
-    await set(ref(db, `students/${myKey}/${cfg.used}`), true);
-    const same = result[0] === result[1] && result[1] === result[2];
-    await logPlay(2, result.join(","), same ? (result[0] === "x1" ? 1 : result[0] === "x2" ? 2 : 0) : 0);
-    if (same && result[0] !== "x0") {
-      $("msg").textContent = "🎉 مبارك! ثلاثة متطابقة، ربحت " + (result[0] === "x1" ? "×1" : "×2");
-      $("msg").className = "win"; resultFx(true);
-    } else if (same) {
-      $("msg").textContent = "ثلاثة ×0 😅 حظ أوفر";
-      $("msg").className = "lose"; resultFx(false);
-    } else {
-      $("msg").textContent = "غير متطابقة، حاول مرة أخرى 🔁";
-      $("msg").className = "lose"; resultFx(false);
+    rotation[1] += 360 * (6 + Math.floor(Math.random() * 3)) + delta;
+    $("wheel1").style.transform = `rotate(${rotation[1]}deg)`;
+  } else {
+    // العجلة 2: ثلاث عجلات بنفس النتيجة (×2 ×2 ×2 | ×1 ×1 ×1 | ×0 ×0 ×0)
+    const cfg = W[2];
+    const symb = { win: "x2", tie: "x1", lose: "x0" }[o];
+    const durations = [4, 5, 6];
+    for (let i = 0; i < 3; i++) {
+      const el = $("reel" + i);
+      const center = cfg.seg[symb];
+      const offset = Math.random() * (cfg.spread * 2) - cfg.spread;
+      const target = ((-(center + offset)) % 360 + 360) % 360;
+      const cur = ((reelRot[i] % 360) + 360) % 360;
+      let delta = target - cur;
+      if (delta < 0) delta += 360;
+      reelRot[i] += 360 * (5 + i + Math.floor(Math.random() * 3)) + delta;
+      el.style.transitionDuration = durations[i] + "s";
+      el.style.transform = `rotate(${reelRot[i]}deg)`;
     }
-    refreshUI();
-  }, 6200);
+  }
 }
 </script>
 </body>
