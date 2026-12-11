@@ -209,6 +209,7 @@ function balEnd(st) {
   return b;
 }
 
+// إضافة الأدوار ومنح العملات التلقائي فقط
 async function writeSlots(key, st, outcomes, grantedAdd) {
   if (!outcomes.length) return;
 
@@ -218,7 +219,6 @@ async function writeSlots(key, st, outcomes, grantedAdd) {
   for (const o of outcomes) {
     upd[`secret/${key}/o/${n}`] = o;
 
-    // المؤشر الذي تستخدمه قواعد Firebase للتحقق من تسلسل الأدوار
     upd[`secret/${key}/p/${n}`] =
       n === 0
         ? `students/${key}/name`
@@ -238,7 +238,7 @@ async function writeSlots(key, st, outcomes, grantedAdd) {
   await update(ref(db), upd);
 }
 
-// إضافة دور يدوي دون إضافة عملة
+// إضافة دور يدوي دون تعديل رصيد العملات نهائياً
 async function addManual(key, outcome) {
   if (busy.has(key)) return;
 
@@ -246,9 +246,23 @@ async function addManual(key, outcome) {
 
   try {
     const st = await getState(key);
+    const n = st.n;
 
-    // صفر تعني عدم إضافة أي عملة
-    await writeSlots(key, st, [outcome], 0);
+    // نكتب الدور ومؤشره وعدد الأدوار فقط
+    const upd = {};
+
+    upd[`secret/${key}/o/${n}`] = outcome;
+
+    upd[`secret/${key}/p/${n}`] =
+      n === 0
+        ? `students/${key}/name`
+        : `students/${key}/res/${n - 1}`;
+
+    upd[`secret/${key}/n`] = n + 1;
+    upd[`students/${key}/slots`] = n + 1;
+
+    // لا يوجد أي تعديل على granted أو العملات
+    await update(ref(db), upd);
 
   } finally {
     busy.delete(key);
