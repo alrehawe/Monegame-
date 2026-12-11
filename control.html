@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>التحكم</title>
+<title>لوحة المعلّم</title>
 <style>
 body{margin:0;background:#111;color:#fff;font-family:Tahoma,Arial,sans-serif;padding:16px}
 h2{text-align:center}
@@ -34,7 +34,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <body>
 
 <div id="login">
-  <h2>🔒  التحم</h2>
+  <h2>🔒 دخول المعلّم</h2>
   <input id="email" type="email" placeholder="الإيميل"><br>
   <input id="pass" type="password" placeholder="كلمة السر"><br>
   <button id="ok">دخول</button>
@@ -95,7 +95,7 @@ $("ok").onclick = async () => {
 
     if ((cred.user.email || "").toLowerCase() !== ADMIN_EMAIL) {
       await signOut(auth);
-      throw new Error("هذا الحساب ليس حساب المتحكم المصرّح له.");
+      throw new Error("هذا الحساب ليس حساب المعلّم المصرّح له.");
     }
 
     $("login").style.display = "none";
