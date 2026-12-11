@@ -10,8 +10,8 @@ body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:ce
 input{font-size:20px;padding:14px;border-radius:12px;border:0;width:min(80vw,280px);text-align:center}
 #go{margin-top:12px;padding:14px 40px;font-size:20px;font-weight:bold;border:0;border-radius:30px;background:#ffd54a;cursor:pointer}
 #game{display:none;flex-direction:column;align-items:center}
-.tabs{display:flex;gap:8px;margin-bottom:10px}
-.tab{position:relative;padding:10px 22px;font-size:17px;font-weight:bold;border:2px solid #ffd54a;border-radius:24px;background:transparent;color:#ffd54a;cursor:pointer;font-family:inherit}
+.tabs{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;justify-content:center}
+.tab{position:relative;padding:10px 18px;font-size:15px;font-weight:bold;border:2px solid #ffd54a;border-radius:24px;background:transparent;color:#ffd54a;cursor:pointer;font-family:inherit}
 .tab.active{background:#ffd54a;color:#222}
 .tab:disabled{opacity:.6;cursor:not-allowed}
 .tab .dot{display:none;position:absolute;top:-4px;left:-4px;width:14px;height:14px;border-radius:50%;background:#5dff9a;border:2px solid #0e1024}
@@ -43,82 +43,17 @@ input{font-size:20px;padding:14px;border-radius:12px;border:0;width:min(80vw,280
 #uscore.bump{animation:pop .5s ease}
 .hbtn{flex:none;border:0;border-radius:20px;padding:8px 10px;font-weight:bold;font-family:inherit;font-size:13px;background:#ffd54a;color:#222;cursor:pointer}
 
-/* أزرار شراء وبيع العملات */
-.tradebar{
-  position:fixed;
-  top:60px;
-  left:50%;
-  transform:translateX(-50%);
-  z-index:6;
-  display:flex;
-  gap:9px;
-  width:max-content;
-  max-width:calc(100vw - 20px);
-}
-.tradebtn{
-  display:block;
-  text-decoration:none;
-  text-align:center;
-  padding:10px 17px;
-  border-radius:25px;
-  font-family:inherit;
-  font-size:14px;
-  font-weight:bold;
-  color:#222;
-  background:#ffd54a;
-  box-shadow:0 4px 0 #c99a1f;
-  white-space:nowrap;
-}
-.tradebtn.sell{
-  background:#5dff9a;
-  box-shadow:0 4px 0 #239b5b;
-}
+.tradebar{position:fixed;top:60px;left:50%;transform:translateX(-50%);z-index:6;display:flex;gap:9px;width:max-content;max-width:calc(100vw - 20px)}
+.tradebtn{display:block;text-decoration:none;text-align:center;padding:10px 17px;border-radius:25px;font-family:inherit;font-size:14px;font-weight:bold;color:#222;background:#ffd54a;box-shadow:0 4px 0 #c99a1f;white-space:nowrap}
+.tradebtn.sell{background:#5dff9a;box-shadow:0 4px 0 #239b5b}
 .tradebtn:active{transform:scale(.94)}
 
-/* عداد المستخدمين النشطين */
-.activebar{
-  position:fixed;
-  top:112px;
-  left:50%;
-  transform:translateX(-50%);
-  z-index:5;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:9px;
-  background:#ffffff18;
-  border:1px solid #ffffff25;
-  border-radius:25px;
-  padding:8px 16px;
-  white-space:nowrap;
-  box-shadow:0 4px 15px #0003;
-}
-.active-number{
-  color:#5dff9a;
-  font-size:19px;
-  font-weight:bold;
-  min-width:48px;
-  text-align:center;
-  display:inline-block;
-  animation:activePulse .8s ease-in-out infinite alternate;
-}
+.activebar{position:fixed;top:112px;left:50%;transform:translateX(-50%);z-index:5;display:flex;align-items:center;justify-content:center;gap:9px;background:#ffffff18;border:1px solid #ffffff25;border-radius:25px;padding:8px 16px;white-space:nowrap;box-shadow:0 4px 15px #0003}
+.active-number{color:#5dff9a;font-size:19px;font-weight:bold;min-width:48px;text-align:center;display:inline-block;animation:activePulse .8s ease-in-out infinite alternate}
 .active-label{font-size:13px;font-weight:bold;color:#fff}
-.active-dot{
-  width:9px;
-  height:9px;
-  background:#5dff9a;
-  border-radius:50%;
-  box-shadow:0 0 10px #5dff9a;
-  animation:dotPulse 1s infinite;
-}
-@keyframes activePulse{
-  from{transform:scale(.85)}
-  to{transform:scale(1.2)}
-}
-@keyframes dotPulse{
-  0%,100%{opacity:1}
-  50%{opacity:.35}
-}
+.active-dot{width:9px;height:9px;background:#5dff9a;border-radius:50%;box-shadow:0 0 10px #5dff9a;animation:dotPulse 1s infinite}
+@keyframes activePulse{from{transform:scale(.85)}to{transform:scale(1.2)}}
+@keyframes dotPulse{0%,100%{opacity:1}50%{opacity:.35}}
 
 .ov{display:none;position:fixed;inset:0;background:#000b;z-index:10;align-items:center;justify-content:center;padding:14px}
 .ov.show{display:flex}
@@ -161,6 +96,23 @@ button:not(:disabled):active{transform:scale(.92)}
 .confetti{position:fixed;top:-20px;width:10px;height:14px;z-index:50;pointer-events:none;animation:fall var(--d) ease-in forwards}
 @keyframes fall{to{transform:translate(var(--x),105vh) rotate(var(--r));opacity:.9}}
 @keyframes sheetIn{from{transform:translateY(20px) scale(.95);opacity:0}to{transform:none;opacity:1}}
+
+/* لعبة الكاسات */
+#box3{display:none;flex-direction:column;align-items:center;width:100%}
+.cups{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;width:min(94vw,390px);margin-top:45px;direction:rtl}
+.cup{position:relative;height:130px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.cup-base{width:100%;height:75px;border-radius:12px 12px 25px 25px;background:linear-gradient(135deg,#d9e3f0,#8294ad);border:3px solid #fff;box-shadow:0 7px 12px #0006;position:relative;z-index:1}
+.cup-cover{position:absolute;bottom:55px;width:90%;height:75px;border-radius:12px 12px 20px 20px;background:linear-gradient(135deg,#ffd54a,#d99b18);border:3px solid #fff3b0;z-index:3;transform-origin:bottom center;transition:transform .7s ease}
+.cup-ball{position:absolute;bottom:80px;width:45px;height:45px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:bold;color:#222;z-index:2;opacity:0;transform:scale(.3);transition:all .5s ease}
+.cup-ball.win{background:radial-gradient(circle at 30% 25%,#baffd0,#20c96a);box-shadow:0 0 22px #5dff9a}
+.cup-ball.tie{background:radial-gradient(circle at 30% 25%,#fff3a0,#ffc928);box-shadow:0 0 22px #ffd54a}
+.cup-empty{position:absolute;bottom:5px;font-size:18px;font-weight:bold;color:#ffb4b4;opacity:0;z-index:4;transition:opacity .4s ease}
+.cup.open .cup-cover{transform:translateY(-65px) rotate(-18deg)}
+.cup.open .cup-ball{opacity:1;transform:scale(1)}
+.cup.open .cup-empty{opacity:1}
+.cup.moving{animation:cupShuffle .45s ease-in-out infinite alternate}
+@keyframes cupShuffle{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-17px) rotate(4deg)}}
+
 @media(max-width:380px){
   .tradebtn{padding:9px 13px;font-size:13px}
   .bar{gap:5px}
@@ -168,6 +120,11 @@ button:not(:disabled):active{transform:scale(.92)}
   .hbtn{padding:7px 8px;font-size:12px}
   #uscore{font-size:12px;padding:3px 6px}
   #uname{font-size:12px}
+  .cups{gap:5px}
+  .cup{height:115px}
+  .cup-base{height:65px}
+  .cup-cover{height:65px;bottom:48px}
+  .cup-ball{width:37px;height:37px;font-size:14px;bottom:70px}
 }
 @media(prefers-reduced-motion:reduce){.spin:not(:disabled),.wrap.spinning,.reelbox.spinning,.confetti{animation:none}}
 </style>
@@ -209,6 +166,7 @@ window.addEventListener("unhandledrejection",e=>showErr("PROMISE: "+(e.reason?.m
   <div class="tabs">
     <button class="tab active" id="tab1">🎡 العجلة 1<span class="dot"></span></button>
     <button class="tab" id="tab2">🎯 العجلة 2<span class="dot"></span></button>
+    <button class="tab" id="tab3">🥤 الكاسات<span class="dot"></span></button>
   </div>
 
   <div class="bar">
@@ -269,6 +227,25 @@ window.addEventListener("unhandledrejection",e=>showErr("PROMISE: "+(e.reason?.m
     <button id="spin2" class="spin" disabled>ابدأ</button>
   </div>
 
+  <div id="box3">
+    <div style="font-size:23px;font-weight:bold;margin-top:15px">🥤 وين الكرة؟</div>
+    <div class="cups">
+      <div class="cup" id="cup0">
+        <div class="cup-ball"></div><div class="cup-base"></div><div class="cup-cover"></div><div class="cup-empty">×0</div>
+      </div>
+      <div class="cup" id="cup1">
+        <div class="cup-ball"></div><div class="cup-base"></div><div class="cup-cover"></div><div class="cup-empty">×0</div>
+      </div>
+      <div class="cup" id="cup2">
+        <div class="cup-ball"></div><div class="cup-base"></div><div class="cup-cover"></div><div class="cup-empty">×0</div>
+      </div>
+      <div class="cup" id="cup3">
+        <div class="cup-ball"></div><div class="cup-base"></div><div class="cup-cover"></div><div class="cup-empty">×0</div>
+      </div>
+    </div>
+    <button id="spin3" class="spin" disabled>ابدأ</button>
+  </div>
+
   <div id="msg"></div>
 </div>
 
@@ -309,7 +286,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyCPLaw2oEKdPeCYc5YrERgalJp__pr8zsQ",
+  apiKey: "AIzaSyCPLaw2oEKdPeCY5YrERgalJp__pr8zsQ",
   authDomain: "monegame-93e58.firebaseapp.com",
   databaseURL: "https://monegame-93e58-default-rtdb.firebaseio.com",
   projectId: "monegame-93e58",
@@ -323,19 +300,15 @@ const auth=getAuth(app);
 const db=getDatabase(app);
 const $=id=>document.getElementById(id);
 
-/* عداد عشوائي بصري، وليس إحصائية حقيقية */
 function updateActiveNumber(){
   const el=$("activeNumber");
   if(!el)return;
-
   const number=Math.floor(Math.random()*1001)+1000;
   el.textContent=number;
-
   el.style.animation="none";
   void el.offsetWidth;
   el.style.animation="activePulse .8s ease-in-out infinite alternate";
 }
-
 updateActiveNumber();
 setInterval(updateActiveNumber,1000);
 
@@ -360,8 +333,6 @@ let hold=-1;
 let lastCoins=null;
 let unsub=null;
 let resuming=false;
-
-/* تثبيت الرصيد المعروض أثناء الدوران */
 let coinDisplayHold=null;
 
 const errText=code=>({
@@ -396,7 +367,6 @@ function setMode(m){
   $("forgot").style.display=m?"none":"";
   $("lerr").textContent="";
 }
-
 $("switch").onclick=()=>setMode(!signup);
 setMode(false);
 
@@ -409,7 +379,6 @@ $("go").onclick=async()=>{
     say($("lerr"),signup?"اكتب اسمك والإيميل وكلمة السر":"اكتب الإيميل وكلمة السر");
     return;
   }
-
   if(signup&&SCHOOL_DOMAIN&&!email.toLowerCase().endsWith("@"+SCHOOL_DOMAIN)){
     say($("lerr"),"لازم تستخدم إيميلك (@" + SCHOOL_DOMAIN + ")");
     return;
@@ -421,28 +390,19 @@ $("go").onclick=async()=>{
   try{
     if(signup){
       const cred=await createUserWithEmailAndPassword(auth,email,pass);
-
       try{
         await updateProfile(cred.user,{displayName:name});
-
-        await set(ref(db,`students/${cred.user.uid}`),{
-          name,email:cred.user.email
-        });
-
+        await set(ref(db,`students/${cred.user.uid}`),{name,email:cred.user.email});
       }catch(e){
         await cred.user.delete().catch(()=>{});
         throw e;
       }
-
       await sendEmailVerification(cred.user).catch(()=>{});
-
     }else{
       await signInWithEmailAndPassword(auth,email,pass);
     }
-
   }catch(e){
     say($("lerr"),e.code?errText(e.code):"ما انحفظ حسابك: "+e.message);
-
   }finally{
     $("go").disabled=false;
   }
@@ -454,16 +414,13 @@ $("pass").addEventListener("keydown",e=>{
 
 $("forgot").onclick=async()=>{
   const email=$("email").value.trim();
-
   if(!email){
     say($("lerr"),"اكتب إيميلك فوق أول");
     return;
   }
-
   try{
     await sendPasswordResetEmail(auth,email);
     say($("lerr"),"إذا الإيميل مسجّل، وصلك رابط لتغيير كلمة السر",true);
-
   }catch(e){
     say($("lerr"),errText(e.code));
   }
@@ -472,9 +429,7 @@ $("forgot").onclick=async()=>{
 $("vcheck").onclick=async()=>{
   const u=auth.currentUser;
   if(!u)return;
-
   await u.reload().catch(()=>{});
-
   if(u.emailVerified)route(u);
   else say($("vmsg"),"لسا ما تأكد الإيميل، اضغط الرابط اللي وصلك");
 };
@@ -483,86 +438,64 @@ $("vresend").onclick=async()=>{
   try{
     await sendEmailVerification(auth.currentUser);
     say($("vmsg"),"انرسل الرابط من جديد",true);
-
   }catch(e){
     say($("vmsg"),e.code==="auth/too-many-requests"?"استنى شوي وجرّب مرة ثانية":"ما انرسل الرابط، جرّب لاحقاً");
   }
 };
-
 $("vout").onclick=()=>signOut(auth);
 
 function route(user){
   if(!user||user.isAnonymous){
-    if(unsub){
-      unsub();
-      unsub=null;
-    }
-
+    if(unsub){unsub();unsub=null;}
     show("login");
     return;
   }
-
   if(!user.emailVerified){
-    if(unsub){
-      unsub();
-      unsub=null;
-    }
-
-    $("vtext").textContent=`أرسلنا رابط تأكيد إلى ${user.email}. افتح بريدك (وشوف مجلد السبام كمان) واضغط على الرابط و اكد تسجيل الدخول ، وبعدها ارجع لهون.`;
+    if(unsub){unsub();unsub=null;}
+    $("vtext").textContent=`أرسلنا رابط تأكيد إلى ${user.email}. افتح بريدك (وشوف مجلد السبام ) واضغط على الرابط و اكد تسجيل الدخول ، وبعدها ارجع لهون.`;
     $("vmsg").textContent="";
     show("verify");
     return;
   }
-
   myKey=user.uid;
   startGame();
 }
-
 onAuthStateChanged(auth,route);
 
 setInterval(async()=>{
   if($("verify").style.display!=="none"&&auth.currentUser){
     try{
       await auth.currentUser.reload();
-
       if(auth.currentUser.emailVerified)route(auth.currentUser);
-
     }catch(e){}
   }
 },4000);
 
 function showWheel(n){
   if(spinning)return;
-
   current=n;
-
   $("box1").style.display=n===1?"flex":"none";
   $("box2").style.display=n===2?"flex":"none";
-
-  $("tab1").classList.toggle("active",n===1);
-  $("tab2").classList.toggle("active",n===2);
-
+  $("box3").style.display=n===3?"flex":"none";
+  for(let i=1;i<=3;i++){
+    $("tab"+i).classList.toggle("active",i===n);
+  }
   $("msg").textContent="";
 }
-
 $("tab1").onclick=()=>showWheel(1);
 $("tab2").onclick=()=>showWheel(2);
+$("tab3").onclick=()=>showWheel(3);
 
 function paidKeys(){
   return Object.keys(data.pay||{}).filter(k=>data.pay[k]===true);
 }
-
 const paysCount=()=>paidKeys().length;
 
 function pendingKeys(){
   const pay=data.pay||{};
   const res=data.res||{};
-
-  return Object.keys(pay).filter(k=>
-    pay[k]===true&&!res[k]
-  );
+  return Object.keys(pay).filter(k=>pay[k]===true&&!res[k]);
 }
-
 const hasPending=()=>pendingKeys().length>0;
 
 function slotsLeft(){
@@ -573,30 +506,23 @@ function slotsLeft(){
 function nextAvailableN(){
   const pay=data.pay||{};
   const slots=Number(data.slots)||0;
-
   for(let i=0;i<slots;i++){
     if(pay[String(i)]!==true)return i;
   }
-
   return slots;
 }
 
 function derivedCoins(){
   let c=(Number(data.granted)||0)-paysCount();
-
   const pay=data.pay||{};
   const res=data.res||{};
-
   for(const k of Object.keys(res)){
     if(pay[k]!==true)continue;
-
     const v=res[k]?.v;
-
     if(Object.prototype.hasOwnProperty.call(OUTV,v)){
       c+=OUTV[v];
     }
   }
-
   return c;
 }
 
@@ -612,11 +538,7 @@ function paintAvatar(el){
 
 function refreshUI(){
   $("uname").textContent=data.name||"";
-
-  const coins=coinDisplayHold!==null
-    ?coinDisplayHold
-    :derivedCoins();
-
+  const coins=coinDisplayHold!==null?coinDisplayHold:derivedCoins();
   $("uscore").textContent=`🪙 ${coins}`;
 
   if(lastCoins!==null&&coins!==lastCoins){
@@ -624,35 +546,30 @@ function refreshUI(){
     void $("uscore").offsetWidth;
     $("uscore").classList.add("bump");
   }
-
   lastCoins=coins;
 
   paintAvatar($("avatarBtn"));
   paintAvatar($("bigAv"));
-
   $("pname").textContent=data.name||"";
   $("pmail").textContent=data.email||"";
 
   const left=slotsLeft();
   const ready=left>=1&&!hasPending();
 
-  for(const n of [1,2]){
+  for(const n of [1,2,3]){
     $("spin"+n).disabled=!ready||spinning;
     $("tab"+n).classList.toggle("ready",ready);
     $("tab"+n).disabled=spinning;
-
     if(!spinning){
       $("spin"+n).textContent=left<1?"🪙 ما عندك أدوار":"ابدأ";
     }
   }
-
   renderHistory();
 }
 
 function startGame(){
   show("game");
   showWheel(1);
-
   if(unsub)unsub();
 
   unsub=onValue(ref(db,`students/${myKey}`),snap=>{
@@ -661,16 +578,12 @@ function startGame(){
       signOut(auth);
       return;
     }
-
     data=snap.val()||{};
-
     if(!data.verified){
       set(ref(db,`students/${myKey}/verified`),true).catch(()=>{});
     }
-
     refreshUI();
     maybeResume();
-
   },err=>{
     alert("ما قدرت أقرأ بياناتك: "+err.message);
   });
@@ -684,38 +597,29 @@ $("pickPhoto").onclick=()=>$("file").click();
 $("file").onchange=e=>{
   const f=e.target.files[0];
   if(!f)return;
-
   if(f.size>5*1024*1024){
     alert("حجم الصورة كبير، اختر صورة أصغر من 5 ميغابايت.");
     e.target.value="";
     return;
   }
-
   const reader=new FileReader();
-
   reader.onload=()=>{
     const img=new Image();
-
     img.onload=()=>{
       const S=96;
       const c=document.createElement("canvas");
-
       c.width=c.height=S;
-
       c.getContext("2d").drawImage(
         img,(img.width-Math.min(img.width,img.height))/2,
         (img.height-Math.min(img.width,img.height))/2,
         Math.min(img.width,img.height),
         Math.min(img.width,img.height),0,0,S,S
       );
-
       set(ref(db,`students/${myKey}/photo`),c.toDataURL("image/jpeg",0.75))
         .catch(err=>alert("ما انحفظت الصورة: "+err.message));
     };
-
     img.src=reader.result;
   };
-
   reader.readAsDataURL(f);
   e.target.value="";
 };
@@ -734,19 +638,14 @@ $("closeHistory").onclick=()=>$("history").classList.remove("show");
 function renderHistory(){
   const res=data.res||{};
   const pay=data.pay||{};
-
   const items=Object.keys(res)
     .filter(k=>pay[k]===true&&Number(k)!==hold)
     .map(k=>({n:Number(k),...res[k]}))
     .sort((a,b)=>b.n-a.n)
     .slice(0,60);
 
-  $("hTotal").textContent=coinDisplayHold!==null
-    ?coinDisplayHold
-    :derivedCoins();
-
+  $("hTotal").textContent=coinDisplayHold!==null?coinDisplayHold:derivedCoins();
   $("hCount").textContent=items.length;
-
   const box=$("hList");
   box.innerHTML="";
 
@@ -758,33 +657,24 @@ function renderHistory(){
   for(const it of items){
     const row=document.createElement("div");
     row.className="row";
-
     const when=new Date(it.t).toLocaleString("ar",{
       day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"
     });
-
     const m=OMTXT[it.v]||"?";
     const resTxt=it.w===2?[m,m,m].join(" "):m;
     const d=(OUTV[it.v]??0)-1;
-
     const info=document.createElement("div");
-
     const title=document.createElement("b");
-    title.textContent=it.w===2?"🎯 العجلة 2":"🎡 العجلة 1";
-
+    title.textContent=it.w===3?"🥤 لعبة الكاسات":it.w===2?"🎯 العجلة 2":"🎡 العجلة 1";
     const small=document.createElement("small");
     small.textContent=when;
-
     info.append(title,small);
-
     const result=document.createElement("div");
     result.className="res";
     result.textContent=resTxt;
-
     const points=document.createElement("div");
     points.className="pp "+(d>0?"plus":d<0?"zero":"neu");
     points.textContent=d>0?"🪙+"+d:d<0?"🪙"+d:"🪙0";
-
     row.append(info,result,points);
     box.appendChild(row);
   }
@@ -793,105 +683,84 @@ function renderHistory(){
 // مؤثرات الحركة
 function pressFx(n){
   const b=$("spin"+n);
-
   b.classList.remove("pressed");
   void b.offsetWidth;
-
   b.classList.add("pressed");
   b.textContent="🎡 يدور...";
-
   if(navigator.vibrate)navigator.vibrate(40);
 
-  document.querySelectorAll(n===1?"#box1 .wrap":"#box2 .reelbox")
-    .forEach(e=>e.classList.add("spinning"));
+  const selector=n===1?"#box1 .wrap":n===2?"#box2 .reelbox":"#box3 .cup";
+  document.querySelectorAll(selector).forEach(e=>{
+    e.classList.add("spinning");
+    if(n===3)e.classList.add("moving");
+  });
 }
 
 function endFx(n){
   $("spin"+n).textContent="ابدأ";
-
-  document.querySelectorAll(".spinning")
-    .forEach(e=>e.classList.remove("spinning"));
+  document.querySelectorAll(".spinning").forEach(e=>e.classList.remove("spinning"));
+  document.querySelectorAll(".moving").forEach(e=>e.classList.remove("moving"));
 }
 
 function resultFx(kind){
   const m=$("msg");
-
   m.classList.remove("fx-win","fx-lose");
   void m.offsetWidth;
-
   m.classList.add(kind==="lose"?"fx-lose":"fx-win");
-
   if(kind==="win"){
     confetti();
-
     if(navigator.vibrate)navigator.vibrate([80,40,80]);
   }
 }
 
 function showOutcome(o){
   const m=$("msg");
-
   if(o==="win"){
     m.textContent=" ربحت! عملتك صارت ×2 مبروك جرب مرة تانية احتمال ربحك مضاعف";
     m.className="win";
-
   }else if(o==="tie"){
     m.textContent=" تعادل! رجعت عملتك ×1";
     m.className="tie";
-
   }else{
     m.textContent=" خسرت العملة ×0";
     m.className="lose";
   }
-
   resultFx(o);
 }
 
 function confetti(){
   const colors=["#ffd54a","#5dff9a","#ff6b6b","#6c8cff","#fff","#ff9ff3"];
-
   for(let i=0;i<70;i++){
     const c=document.createElement("div");
-
     c.className="confetti";
     c.style.left=Math.random()*100+"vw";
     c.style.background=colors[i%colors.length];
-
     c.style.setProperty("--d",1.8+Math.random()*1.6+"s");
     c.style.setProperty("--x",(Math.random()*160-80)+"px");
     c.style.setProperty("--r",(Math.random()*900-450)+"deg");
-
     c.style.borderRadius=Math.random()<.4?"50%":"2px";
-
     document.body.appendChild(c);
-
     setTimeout(()=>c.remove(),3600);
   }
 }
 
 $("spin1").onclick=()=>play(1);
 $("spin2").onclick=()=>play(2);
+$("spin3").onclick=()=>play(3);
 
 async function claim(n,w){
   for(const v of ["l","t","w"]){
     try{
-      await set(ref(db,`students/${myKey}/res/${n}`),{
-        v,t:Date.now(),w
-      });
-
+      await set(ref(db,`students/${myKey}/res/${n}`),{v,t:Date.now(),w});
       return v;
-
     }catch(e){}
   }
-
   throw new Error("تعذّر تسجيل النتيجة. تحقق من الإنترنت ثم أعد فتح الصفحة.");
 }
 
 async function play(w,resumeN){
   if(spinning)return;
-
   let n;
-
   if(resumeN===undefined){
     if(slotsLeft()<1||hasPending())return;
     n=nextAvailableN();
@@ -899,71 +768,79 @@ async function play(w,resumeN){
     n=resumeN;
   }
 
-  // تثبيت الرصيد قبل بداية الدور
   coinDisplayHold=derivedCoins();
-
   spinning=true;
   hold=n;
-
   refreshUI();
   pressFx(w);
-
   $("msg").textContent="";
-
   let v;
 
   try{
     if(resumeN===undefined){
       await set(ref(db,`students/${myKey}/pay/${n}`),true);
     }
-
     v=await claim(n,w);
-
   }catch(e){
     spinning=false;
     hold=-1;
     coinDisplayHold=null;
-
     endFx(w);
     refreshUI();
-
     alert("ما قدرت أكمل الدور: "+e.message);
     return;
   }
 
   animate(w,v);
 
-  // مدة الانتظار 6.2 ثانية
   setTimeout(()=>{
     spinning=false;
     hold=-1;
-
     endFx(w);
     showOutcome(V2O[v]);
-
-    // تحديث الرصيد بعد انتهاء الدور
     coinDisplayHold=null;
     refreshUI();
-
   },6200);
 }
 
 function maybeResume(){
   if(spinning||resuming)return;
-
   const pending=pendingKeys();
-
   if(!pending.length)return;
-
   const n=Number(pending.sort((a,b)=>Number(a)-Number(b))[0]);
-
   if(!Number.isInteger(n))return;
-
   resuming=true;
+  play(current,n).finally(()=>{resuming=false;});
+}
 
-  play(current,n).finally(()=>{
-    resuming=false;
+function animateCups(v){
+  document.querySelectorAll(".cup").forEach(c=>{
+    c.classList.remove("open","moving");
+    const ball=c.querySelector(".cup-ball");
+    ball.className="cup-ball";
+    ball.textContent="";
   });
+
+  const chosen=Math.floor(Math.random()*4);
+
+  document.querySelectorAll(".cup").forEach(c=>c.classList.add("moving"));
+
+  setTimeout(()=>{
+    document.querySelectorAll(".cup").forEach(c=>c.classList.remove("moving"));
+
+    const cup=$("cup"+chosen);
+    const ball=cup.querySelector(".cup-ball");
+
+    if(v==="w"){
+      ball.classList.add("win");
+      ball.textContent="×2";
+    }else if(v==="t"){
+      ball.classList.add("tie");
+      ball.textContent="×1";
+    }
+
+    cup.classList.add("open");
+  },5000);
 }
 
 function animate(w,v){
@@ -971,48 +848,37 @@ function animate(w,v){
 
   if(w===1){
     const cfg=W[1];
-
     const center=o==="lose"
       ?(Math.random()<0.5?cfg.seg.zero1:cfg.seg.zero2)
       :(o==="tie"?cfg.seg.x1:cfg.seg.x2);
-
     const offset=Math.random()*(cfg.spread*2)-cfg.spread;
-
     const target=((-(center+offset))%360+360)%360;
     const cur=((rotation[1]%360)+360)%360;
-
     let delta=target-cur;
-
     if(delta<0)delta+=360;
-
     rotation[1]+=360*(6+Math.floor(Math.random()*3))+delta;
-
     $("wheel1").style.transform=`rotate(${rotation[1]}deg)`;
 
-  }else{
+  }else if(w===2){
     const cfg=W[2];
-
     const symb={win:"x2",tie:"x1",lose:"x0"}[o];
     const durations=[4,5,6];
 
     for(let i=0;i<3;i++){
       const el=$("reel"+i);
-
       const center=cfg.seg[symb];
       const offset=Math.random()*(cfg.spread*2)-cfg.spread;
-
       const target=((-(center+offset))%360+360)%360;
       const cur=((reelRot[i]%360)+360)%360;
-
       let delta=target-cur;
-
       if(delta<0)delta+=360;
-
       reelRot[i]+=360*(5+i+Math.floor(Math.random()*3))+delta;
-
       el.style.transitionDuration=durations[i]+"s";
       el.style.transform=`rotate(${reelRot[i]}deg)`;
     }
+
+  }else if(w===3){
+    animateCups(v);
   }
 }
 </script>
