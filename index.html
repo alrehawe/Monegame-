@@ -3,214 +3,59 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>عجلة الحظ</title>
+<title>لوحة المعلّم</title>
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
-background:radial-gradient(circle at 50% 30%,#2b2f5c,#0e1024);font-family:Tahoma,Arial,sans-serif;color:#fff;user-select:none;padding:72px 16px 16px}
-input{font-size:20px;padding:14px;border-radius:12px;border:0;width:min(80vw,280px);text-align:center}
-#go{margin-top:12px;padding:14px 40px;font-size:20px;font-weight:bold;border:0;border-radius:30px;background:#ffd54a;cursor:pointer}
-#game{display:none;flex-direction:column;align-items:center}
-.tabs{display:flex;gap:8px;margin-bottom:10px}
-.tab{position:relative;padding:10px 22px;font-size:17px;font-weight:bold;border:2px solid #ffd54a;border-radius:24px;background:transparent;color:#ffd54a;cursor:pointer;font-family:inherit}
-.tab.active{background:#ffd54a;color:#222}
-.tab:disabled{opacity:.6;cursor:not-allowed}
-.tab .dot{display:none;position:absolute;top:-4px;left:-4px;width:14px;height:14px;border-radius:50%;background:#5dff9a;border:2px solid #0e1024}
-.tab.ready .dot{display:block}
-.wrap{position:relative;width:min(80vw,340px);aspect-ratio:1;margin-top:12px}
-.pointer{position:absolute;top:-14px;left:50%;transform:translateX(-50%);z-index:3;width:0;height:0;
-border-left:16px solid transparent;border-right:16px solid transparent;border-top:34px solid #ffd54a}
-.wheel{width:100%;height:100%;border-radius:50%;border:8px solid #ffd54a;position:relative;overflow:hidden;
-transition:transform 6s cubic-bezier(.12,.6,.1,1)}
-#wheel1{background:conic-gradient(from -45deg,#3a3f6b 0 90deg,#2e9e5b 90deg 180deg,#3a3f6b 180deg 270deg,#e5484d 270deg 360deg)}
-.reels{display:flex;gap:10px;justify-content:center;margin-top:24px;direction:ltr}
-.reelbox{position:relative;--s:min(27vw,112px);width:var(--s);height:var(--s)}
-.reelbox .pointer{top:-10px;border-left-width:9px;border-right-width:9px;border-top-width:20px}
-.reelbox .hub{width:calc(var(--s)*.16);height:calc(var(--s)*.16);border-width:3px}
-.reelbox .wheel{border-width:5px;background:conic-gradient(from -60deg,#2e9e5b 0 120deg,#3a3f6b 120deg 240deg,#e5484d 240deg 360deg)}
-.reelbox .lbl span{left:calc(var(--s)*-.2);width:calc(var(--s)*.4);font-size:calc(var(--s)*.2);top:calc(var(--s)*-.4)}
-.lbl{position:absolute;left:50%;top:50%;width:0;height:0}
-.lbl span{position:absolute;left:-40px;width:80px;text-align:center;font-size:32px;font-weight:bold;top:-135px}
-.hub{position:absolute;left:50%;top:50%;width:44px;height:44px;border-radius:50%;transform:translate(-50%,-50%);background:#ffd54a;border:4px solid #fff;z-index:2}
-.spin{margin-top:26px;padding:14px 56px;font-size:22px;font-weight:bold;border:0;border-radius:40px;background:#ffd54a;color:#222;cursor:pointer;font-family:inherit}
-.spin:disabled{background:#666;color:#aaa;cursor:not-allowed}
-#msg{margin-top:18px;min-height:34px;font-size:24px;font-weight:bold;text-align:center}
-.win{color:#5dff9a}.lose{color:#ffb4b4}
-.bar{position:fixed;top:8px;left:8px;z-index:5;display:flex;align-items:center;gap:8px;max-width:min(80vw,300px);background:#ffffff22;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:40px;padding:4px 10px 4px 6px}
-.bar .avatar{width:40px;height:40px;font-size:20px;border-width:2px}
-.avatar{flex:none;width:52px;height:52px;border-radius:50%;border:3px solid #ffd54a;background:#2b2f5c center/cover no-repeat;font-size:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;overflow:hidden;color:#fff}
-.info{flex:1;min-width:0;display:flex;align-items:center;gap:6px}
-#uname{flex:1;min-width:0;font-weight:bold;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#uscore{flex:none;font-size:14px;font-weight:bold;background:#ffd54a;color:#222;border-radius:14px;padding:2px 9px}
-#uscore.bump{animation:pop .5s ease}
-.hbtn{flex:none;border:0;border-radius:20px;padding:8px 10px;font-weight:bold;font-family:inherit;font-size:13px;background:#ffd54a;color:#222;cursor:pointer}
-.ov{display:none;position:fixed;inset:0;background:#000b;z-index:10;align-items:center;justify-content:center;padding:14px}
-.ov.show{display:flex}
-.sheet{background:#1d1f33;border-radius:20px;padding:18px;width:min(94vw,400px);max-height:82vh;overflow:auto;text-align:center}
-.sheet h3{margin:0 0 12px}
-.sheet button{font-family:inherit}
-.big{width:96px;height:96px;font-size:52px;margin:0 auto 12px;cursor:default}
-#login input{display:block;margin:10px auto 0;direction:ltr}
-.lnk{color:#ffd54a;text-decoration:underline;cursor:pointer;font-size:14px;display:inline-block;margin-top:10px}
-#verify{max-width:340px;text-align:center}
-.sbtn{display:block;width:100%;margin-top:10px;padding:12px;border:0;border-radius:14px;font-size:16px;font-weight:bold;cursor:pointer;background:#ffd54a;color:#222}
-.sbtn.g{background:#444;color:#fff}.sbtn.r{background:#e5484d;color:#fff}
-.sum{display:flex;justify-content:space-around;margin-bottom:12px}
-.sum div{background:#ffffff14;border-radius:12px;padding:8px 14px;font-size:14px}
-.sum b{display:block;font-size:22px;color:#ffd54a}
-.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px;border-radius:12px;background:#ffffff0d;margin-bottom:6px;text-align:right;font-size:15px}
-.row small{display:block;color:#9aa;font-size:12px}
-.row .res{direction:ltr;font-weight:bold}
-.pp{font-weight:bold;min-width:36px;text-align:left}
-.pp.plus{color:#5dff9a}.pp.zero{color:#ffb4b4}.pp.neu{color:#cfd3ff}
-.tie{color:#cfd3ff}
-.empty{color:#9aa;padding:20px}
-
-/* ---------- أنيميشن ---------- */
-button{transition:transform .12s ease,box-shadow .2s ease,filter .2s ease}
-button:not(:disabled):active{transform:scale(.92)}
-.spin{position:relative;overflow:hidden;box-shadow:0 6px 0 #c99a1f,0 10px 20px #0006}
-.spin:not(:disabled){animation:idlePulse 1.8s ease-in-out infinite}
-.spin:disabled{box-shadow:none;animation:none}
-.spin.pressed{animation:pop .45s ease}
-.spin.pressed::after{content:"";position:absolute;left:50%;top:50%;width:20px;height:20px;border-radius:50%;
-background:#fff9;transform:translate(-50%,-50%) scale(0);animation:ripple .6s ease-out}
-@keyframes idlePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
-@keyframes pop{0%{transform:scale(1)}30%{transform:scale(.88)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
-@keyframes ripple{to{transform:translate(-50%,-50%) scale(14);opacity:0}}
-
-.wrap.spinning,.reelbox.spinning{animation:glow 1s ease-in-out infinite}
-.wrap.spinning .pointer,.reelbox.spinning .pointer{animation:tick .16s linear infinite;transform-origin:50% 0}
-.wrap.spinning .hub,.reelbox.spinning .hub{animation:hubPulse .5s ease-in-out infinite alternate}
-@keyframes glow{0%,100%{filter:drop-shadow(0 0 6px #ffd54a66)}50%{filter:drop-shadow(0 0 22px #ffd54add)}}
-@keyframes tick{0%,100%{transform:translateX(-50%) rotate(-9deg)}50%{transform:translateX(-50%) rotate(9deg)}}
-@keyframes hubPulse{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(-50%,-50%) scale(1.25)}}
-
-#msg.fx-win{animation:msgWin .7s cubic-bezier(.2,1.6,.4,1)}
-#msg.fx-lose{animation:msgLose .5s ease}
-@keyframes msgWin{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
-@keyframes msgLose{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
-
-.confetti{position:fixed;top:-20px;width:10px;height:14px;z-index:50;pointer-events:none;
-animation:fall var(--d) ease-in forwards}
-@keyframes fall{to{transform:translate(var(--x),105vh) rotate(var(--r));opacity:.9}}
-.sheet{animation:sheetIn .25s ease}
-@keyframes sheetIn{from{transform:translateY(20px) scale(.95);opacity:0}to{transform:none;opacity:1}}
-@media (prefers-reduced-motion:reduce){.spin:not(:disabled),.wrap.spinning,.reelbox.spinning,.confetti{animation:none}}
+body{margin:0;background:#111;color:#fff;font-family:Tahoma,Arial,sans-serif;padding:16px}
+h2{text-align:center}
+input,button{font-family:inherit;font-size:16px;border:0;border-radius:8px;padding:10px 14px;margin:3px}
+button{background:#ffd54a;color:#222;font-weight:bold;cursor:pointer}
+button:active{transform:scale(.94)}
+button.g{background:#444;color:#fff}
+button.r{background:#e5484d;color:#fff}
+button.win{background:#2e9e5b;color:#fff}
+button.tie{background:#6c8cff;color:#fff}
+button.lose{background:#e5484d;color:#fff}
+#login{text-align:center;margin-top:15vh}
+#panel{display:none;max-width:700px;margin:auto}
+.card{background:#1d1f33;border-radius:12px;padding:12px;margin:10px 0}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:18px;margin-bottom:6px;gap:8px;flex-wrap:wrap}
+.coins{background:#ffd54a;color:#222;border-radius:14px;padding:2px 12px;font-weight:bold}
+.st{font-size:14px;color:#7dffb0}
+.av{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:#2b2f5c;font-size:20px;vertical-align:middle;margin-left:8px;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+.cred{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;color:#cfd3ff}
+.cred span{direction:ltr;background:#ffffff14;border-radius:8px;padding:6px 10px;font-size:14px;user-select:all}
+.cred span.vf{direction:rtl;user-select:none}
+.sec{margin-top:8px;padding-top:8px;border-top:1px solid #333}
+.sec .t{font-size:14px;color:#aaa;margin-bottom:2px}
+button:disabled{opacity:.5;cursor:not-allowed}
 </style>
 </head>
 <body>
-<script>
-function showErr(m){document.body.insertAdjacentHTML('afterbegin','<pre style="position:fixed;top:0;left:0;right:0;z-index:99;background:#400;color:#ff9;padding:8px;direction:ltr;white-space:pre-wrap;font-size:13px">'+m+'</pre>')}
-window.addEventListener('error',e=>showErr('ERR: '+(e.message||'load failed')+' @'+e.lineno),true);
-window.addEventListener('unhandledrejection',e=>showErr('PROMISE: '+(e.reason&&e.reason.message||e.reason)));
-</script>
 
-<div id="login" style="text-align:center;display:none">
-  <h1>🎡 عجلة الحظ</h1>
-  <input id="fname" placeholder="اسمك الكامل" maxlength="30" style="display:none;direction:rtl">
-  <input id="email" type="email" placeholder="إيميل المدرسة" autocomplete="username">
-  <input id="pass" type="password" placeholder="كلمة السر" autocomplete="current-password">
-  <button id="go" style="margin-top:14px">دخول</button>
-  <div id="lerr" style="margin-top:10px;min-height:22px"></div>
-  <div><a id="switch" class="lnk"></a></div>
-  <div><a id="forgot" class="lnk">نسيت كلمة السر؟</a></div>
+<div id="login">
+  <h2>🔒 دخول المعلّم</h2>
+  <input id="email" type="email" placeholder="الإيميل"><br>
+  <input id="pass" type="password" placeholder="كلمة السر"><br>
+  <button id="ok">دخول</button>
+  <div id="err" style="color:#ffb4b4"></div>
 </div>
 
-<div id="verify" style="display:none">
-  <h2>📧 أكّد إيميلك</h2>
-  <p id="vtext" style="line-height:1.7"></p>
-  <button class="sbtn" id="vcheck">✅ أكدت الإيميل</button>
-  <button class="sbtn g" id="vresend">📧 إعادة إرسال الرابط</button>
-  <button class="sbtn r" id="vout">خروج</button>
-  <div id="vmsg" style="margin-top:10px;min-height:22px"></div>
-</div>
-
-<div id="game">
-  <div class="tabs">
-    <button class="tab active" id="tab1">🎡 العجلة 1<span class="dot"></span></button>
-    <button class="tab" id="tab2">🎯 العجلة 2<span class="dot"></span></button>
+<div id="panel">
+  <h2>🎛️ لوحة التحكم</h2>
+  <div style="text-align:center">
+    <button class="r" id="reset">تصفير كل العملات</button>
+    <button class="g" id="logout">خروج</button>
   </div>
-  <div class="bar">
-    <button class="avatar" id="avatarBtn" title="الملف الشخصي"></button>
-    <div class="info"><div id="uname"></div><div id="uscore"></div></div>
-    <button class="hbtn" id="histBtn">📜 سجل</button>
-  </div>
-
-  <!-- العجلة 1 (الأصلية) -->
-  <div id="box1" style="display:flex;flex-direction:column;align-items:center">
-    <div class="wrap">
-      <div class="pointer"></div>
-      <div id="wheel1" class="wheel">
-        <div class="lbl" style="transform:rotate(0deg)"><span>0</span></div>
-        <div class="lbl" style="transform:rotate(90deg)"><span>×1</span></div>
-        <div class="lbl" style="transform:rotate(180deg)"><span>0</span></div>
-        <div class="lbl" style="transform:rotate(270deg)"><span>×2</span></div>
-      </div>
-      <div class="hub"></div>
-    </div>
-    <button id="spin1" class="spin" disabled>ابدأ</button>
-  </div>
-
-  <!-- العجلة 2: ثلاث عجلات صغيرة تدور معاً -->
-  <div id="box2" style="display:none;flex-direction:column;align-items:center">
-    <div class="reels">
-      <div class="reelbox"><div class="pointer"></div>
-        <div id="reel0" class="wheel">
-          <div class="lbl" style="transform:rotate(0deg)"><span>×1</span></div>
-          <div class="lbl" style="transform:rotate(120deg)"><span>×2</span></div>
-          <div class="lbl" style="transform:rotate(240deg)"><span>×0</span></div>
-        </div><div class="hub"></div></div>
-      <div class="reelbox"><div class="pointer"></div>
-        <div id="reel1" class="wheel">
-          <div class="lbl" style="transform:rotate(0deg)"><span>×1</span></div>
-          <div class="lbl" style="transform:rotate(120deg)"><span>×2</span></div>
-          <div class="lbl" style="transform:rotate(240deg)"><span>×0</span></div>
-        </div><div class="hub"></div></div>
-      <div class="reelbox"><div class="pointer"></div>
-        <div id="reel2" class="wheel">
-          <div class="lbl" style="transform:rotate(0deg)"><span>×1</span></div>
-          <div class="lbl" style="transform:rotate(120deg)"><span>×2</span></div>
-          <div class="lbl" style="transform:rotate(240deg)"><span>×0</span></div>
-        </div><div class="hub"></div></div>
-    </div>
-    <button id="spin2" class="spin" disabled>ابدأ</button>
-  </div>
-
-  <div id="msg"></div>
-</div>
-
-<!-- الملف الشخصي -->
-<div class="ov" id="profile">
-  <div class="sheet">
-    <h3>👤 ملفي الشخصي</h3>
-    <div class="avatar big" id="bigAv"></div>
-    <div id="pname" style="font-weight:bold"></div>
-    <div id="pmail" style="font-size:13px;color:#9aa;direction:ltr;margin-bottom:6px"></div>
-    <button class="sbtn" id="pickPhoto">📷 اختيار / تغيير صورتي</button>
-    <input type="file" id="file" accept="image/*" style="display:none">
-    <button class="sbtn g" id="closeProfile">إغلاق</button>
-    <button class="sbtn r" id="logout">تسجيل الخروج</button>
-  </div>
-</div>
-
-<!-- سجل الأرباح -->
-<div class="ov" id="history">
-  <div class="sheet">
-    <h3>📜 سجل الأرباح</h3>
-    <div class="sum">
-      <div><b id="hTotal">0</b>عملاتي الآن</div>
-      <div><b id="hCount">0</b>عدد اللعبات</div>
-    </div>
-    <div id="hList"></div>
-    <button class="sbtn g" id="closeHistory">إغلاق</button>
-  </div>
+  <div id="list"></div>
 </div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail, updateProfile, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-import { getDatabase, ref, set, update, push, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+import { getAuth, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import {
+  getDatabase, ref, get, update, onValue, increment
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCPLaw2oEKdPeCYc5YrERgalJp__pr8zsQ",
@@ -222,399 +67,489 @@ const firebaseConfig = {
   appId: "1:192979632184:web:8c219025009266e76e66cd"
 };
 
+const ADMIN_EMAIL = "almonfasem1@gmail.com";
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getDatabase(app);
 const $ = id => document.getElementById(id);
 
-// دومين إيميل المدرسة، مثال: "school.edu.sy"  (اتركه فاضي "" إذا ما بدك تحصر التسجيل)
-const SCHOOL_DOMAIN = "";
+const NAMES = {w:"رابح ×2",t:"تعادل ×1",l:"خاسر ×0"};
+const OUTV = {w:2,t:1,l:0};
 
-// إعدادات كل عجلة: أسماء الحقول في قاعدة البيانات + زوايا الأقسام
-const W = {
-  1: { armed: "armed",  used: "used",  seg: { zero1: 0, x1: 90, zero2: 180, x2: 270 }, spread: 32 },
-  2: { armed: "armed2", used: "used2", seg: { x1: 0, x2: 120, x0: 240 },               spread: 40 }
-};
+let students = {};
+let secrets = {};
+let stopStudents = null;
+let stopSecrets = null;
+let busy = new Set();
 
-let myKey = "";
-let data = {};
-let rotation = { 1: 0, 2: 0 };
-let reelRot = [0, 0, 0];
-let spinning = false;
-let current = 1;
+const fail = e => alert("فشل الحفظ: " + (e?.message || e));
 
-// ---- تسجيل الدخول / إنشاء حساب بإيميل المدرسة ----
-const errText = code => ({
-  "auth/invalid-credential": "الإيميل أو كلمة السر غلط",
-  "auth/wrong-password": "الإيميل أو كلمة السر غلط",
-  "auth/user-not-found": "الإيميل أو كلمة السر غلط",
-  "auth/invalid-email": "اكتب الإيميل بشكل صحيح",
-  "auth/email-already-in-use": "هذا الإيميل مسجّل من قبل، سجّل دخول",
-  "auth/weak-password": "كلمة السر ضعيفة (6 أحرف على الأقل)",
-  "auth/too-many-requests": "محاولات كثيرة، جرّب بعد شوي",
-  "auth/network-request-failed": "تأكد من الإنترنت"
-}[code] || "ما زبطت العملية، جرّب مرة ثانية");
+$("ok").onclick = async () => {
+  $("ok").disabled = true;
+  $("err").textContent = "";
 
-function say(el, text, ok) { el.textContent = text; el.style.color = ok ? "#5dff9a" : "#ffb4b4"; }
-function show(which) {
-  $("login").style.display = which === "login" ? "" : "none";
-  $("verify").style.display = which === "verify" ? "" : "none";
-  $("game").style.display = which === "game" ? "flex" : "none";
-}
-
-let signup = false;
-function setMode(m) {
-  signup = m;
-  $("fname").style.display = m ? "block" : "none";
-  $("go").textContent = m ? "إنشاء حساب" : "دخول";
-  $("switch").textContent = m ? "عندي حساب؟ سجّل دخول" : "ما عندي حساب؟ أنشئ حساب";
-  $("forgot").style.display = m ? "none" : "";
-  $("lerr").textContent = "";
-}
-$("switch").onclick = () => setMode(!signup);
-setMode(false);
-
-$("go").onclick = async () => {
-  const email = $("email").value.trim(), pass = $("pass").value, name = $("fname").value.trim();
-  if (!email || !pass || (signup && !name)) { say($("lerr"), signup ? "اكتب اسمك والإيميل وكلمة السر" : "اكتب الإيميل وكلمة السر"); return; }
-  if (signup && SCHOOL_DOMAIN && !email.toLowerCase().endsWith("@" + SCHOOL_DOMAIN)) {
-    say($("lerr"), "لازم تستخدم إيميل المدرسة (@" + SCHOOL_DOMAIN + ")");
-    return;
-  }
-  $("go").disabled = true;
-  $("lerr").textContent = "";
   try {
-    if (signup) {
-      const cred = await createUserWithEmailAndPassword(auth, email, pass);
-      try {
-        await updateProfile(cred.user, { displayName: name });
-        await set(ref(db, `students/${cred.user.uid}`), { name, email: cred.user.email });
-      } catch (e) {
-        await cred.user.delete().catch(() => {});
-        throw e;
-      }
-      sendEmailVerification(cred.user).catch(() => {});
-    } else {
-      await signInWithEmailAndPassword(auth, email, pass);
+    const cred = await signInWithEmailAndPassword(
+      auth, $("email").value.trim(), $("pass").value
+    );
+
+    if ((cred.user.email || "").toLowerCase() !== ADMIN_EMAIL) {
+      await signOut(auth);
+      throw new Error("هذا الحساب ليس حساب المعلّم المصرّح له.");
     }
+
+    $("login").style.display = "none";
+    $("panel").style.display = "block";
+    listen();
+
   } catch (e) {
-    say($("lerr"), e.code ? errText(e.code) : "ما انحفظ حسابك: " + e.message);
+    $("err").textContent =
+      e.code ? "الإيميل أو كلمة السر غلط" : e.message;
+  } finally {
+    $("ok").disabled = false;
   }
-  $("go").disabled = false;
 };
-$("pass").addEventListener("keydown", e => { if (e.key === "Enter") $("go").click(); });
 
-$("forgot").onclick = async () => {
-  const email = $("email").value.trim();
-  if (!email) { say($("lerr"), "اكتب إيميلك فوق أول"); return; }
+$("logout").onclick = async () => {
+  if (stopStudents) stopStudents();
+  if (stopSecrets) stopSecrets();
+
+  stopStudents = stopSecrets = null;
+
+  await signOut(auth);
+
+  $("panel").style.display = "none";
+  $("login").style.display = "block";
+};
+
+const shuffle = a => {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+
+// 50% خسارة، 20% ربح، والباقي تعادل
+function autoOutcomes(n) {
+  const lose = Math.floor(n * 0.5);
+  const win = Math.floor(n * 0.2);
+
+  const arr = [
+    ...Array(lose).fill("l"),
+    ...Array(win).fill("w"),
+    ...Array(n - lose - win).fill("t")
+  ];
+
+  return shuffle(arr);
+}
+
+const payMap = s => s.pay || {};
+const resMap = s => s.res || {};
+
+function paidCount(s) {
+  return Object.values(payMap(s)).filter(v => v === true).length;
+}
+
+// لا تحتسب أي نتيجة إلا إذا كان الدور مدفوعاً
+function validPaidResults(s) {
+  const pay = payMap(s);
+  const res = resMap(s);
+  let total = 0;
+
+  for (const k of Object.keys(res)) {
+    if (pay[k] !== true) continue;
+
+    const v = res[k]?.v;
+
+    if (Object.prototype.hasOwnProperty.call(OUTV, v)) {
+      total += OUTV[v];
+    }
+  }
+
+  return total;
+}
+
+// الرصيد الفعلي الحالي
+function derived(s) {
+  return (Number(s.granted) || 0) - paidCount(s) + validPaidResults(s);
+}
+
+function pendingKeys(s) {
+  const pay = payMap(s);
+  const res = resMap(s);
+
+  return Object.keys(pay).filter(k =>
+    pay[k] === true && !res[k]
+  );
+}
+
+async function getState(key) {
+  const [nSnap,oSnap,gSnap] = await Promise.all([
+    get(ref(db, `secret/${key}/n`)),
+    get(ref(db, `secret/${key}/o`)),
+    get(ref(db, `students/${key}/granted`))
+  ]);
+
+  return {
+    n: Number(nSnap.val()) || 0,
+    o: oSnap.val() || {},
+    granted: Number(gSnap.val()) || 0
+  };
+}
+
+// الرصيد المتوقع بعد لعب كل الأدوار الموجودة حالياً
+function balEnd(st) {
+  let b = st.granted - st.n;
+
+  for (let i = 0; i < st.n; i++) {
+    b += OUTV[st.o[i]] || 0;
+  }
+
+  return b;
+}
+
+async function writeSlots(key, st, outcomes, grantedAdd) {
+  if (!outcomes.length) return;
+
+  let n = st.n;
+  const upd = {};
+
+  for (const o of outcomes) {
+    upd[`secret/${key}/o/${n}`] = o;
+
+    // المؤشر الذي تستخدمه قواعد Firebase للتحقق من تسلسل الأدوار
+    upd[`secret/${key}/p/${n}`] =
+      n === 0
+        ? `students/${key}/name`
+        : `students/${key}/res/${n - 1}`;
+
+    n++;
+  }
+
+  upd[`secret/${key}/n`] = n;
+  upd[`students/${key}/slots`] = n;
+
+  // إضافة العملات فقط عند منح العملات تلقائياً
+  if (grantedAdd > 0) {
+    upd[`students/${key}/granted`] = increment(grantedAdd);
+  }
+
+  await update(ref(db), upd);
+}
+
+// إضافة دور يدوي دون إضافة عملة
+async function addManual(key, outcome) {
+  if (busy.has(key)) return;
+
+  busy.add(key);
+
   try {
-    await sendPasswordResetEmail(auth, email);
-    say($("lerr"), "إذا الإيميل مسجّل، وصلك رابط لتغيير كلمة السر", true);
-  } catch (e) { say($("lerr"), errText(e.code)); }
-};
+    const st = await getState(key);
 
-// شاشة تأكيد الإيميل
-$("vcheck").onclick = async () => {
-  const u = auth.currentUser;
-  if (!u) return;
-  await u.reload().catch(() => {});
-  if (u.emailVerified) route(u); else say($("vmsg"), "لسا ما تأكد الإيميل، اضغط الرابط اللي وصلك");
-};
-$("vresend").onclick = async () => {
-  try { await sendEmailVerification(auth.currentUser); say($("vmsg"), "انرسل الرابط من جديد", true); }
-  catch (e) { say($("vmsg"), e.code === "auth/too-many-requests" ? "استنى شوي وجرّب مرة ثانية" : "ما انرسل الرابط، جرّب لاحقاً"); }
-};
-$("vout").onclick = () => signOut(auth);
+    // صفر تعني عدم إضافة أي عملة
+    await writeSlots(key, st, [outcome], 0);
 
-let unsub = null;
-function route(user) {
-  if (!user || user.isAnonymous) {
-    if (unsub) { unsub(); unsub = null; }
-    show("login");
+  } finally {
+    busy.delete(key);
+  }
+}
+
+// منح العملات تلقائياً
+async function giveCoins(key) {
+  if (busy.has(key)) return;
+
+  const v = prompt(
+    "كم عملة تعطيه؟\n(50% خسارة، 30% تعادل، 20% ربح)",
+    "4"
+  );
+
+  if (v === null) return;
+
+  const n = Number.parseInt(v, 10);
+
+  if (!Number.isInteger(n) || n < 1 || n > 200) {
+    alert("اكتب عدداً صحيحاً من 1 إلى 200");
     return;
   }
-  if (!user.emailVerified) {
-    if (unsub) { unsub(); unsub = null; }
-    $("vtext").textContent = `أرسلنا رابط تأكيد إلى ${user.email}. افتح بريدك (وشوف مجلد السبام كمان) واضغط على الرابط، وبعدها ارجع لهون.`;
-    $("vmsg").textContent = "";
-    show("verify");
-    return;
-  }
-  myKey = user.uid;
-  startGame();
-}
-// الجلسة تنحفظ لحالها: الطالب يسجّل دخول مرة وحدة بس
-onAuthStateChanged(auth, route);
 
-// يفحص التأكيد تلقائياً كل ٤ ثواني وهو على شاشة التأكيد
-setInterval(async () => {
-  if ($("verify").style.display !== "none" && auth.currentUser) {
-    try { await auth.currentUser.reload(); if (auth.currentUser.emailVerified) route(auth.currentUser); } catch (e) {}
-  }
-}, 4000);
+  busy.add(key);
 
-// ---- التبديل بين العجلات (العجلة 1 تفتح تلقائياً) ----
-function showWheel(n) {
-  if (spinning) return;
-  current = n;
-  $("box1").style.display = n === 1 ? "flex" : "none";
-  $("box2").style.display = n === 2 ? "flex" : "none";
-  $("tab1").classList.toggle("active", n === 1);
-  $("tab2").classList.toggle("active", n === 2);
-  $("msg").textContent = "";
-}
-$("tab1").onclick = () => showWheel(1);
-$("tab2").onclick = () => showWheel(2);
+  try {
+    const st = await getState(key);
 
-// الرصيد يُحسب من سجل لا يمكن تعديله: المعطى من المعلّم − الأدوار المدفوعة + نتائجها
-const OUTV = { w: 2, t: 1, l: 0 };                  // العملة تصير ×2 / ×1 / ×0
-const V2O = { w: "win", t: "tie", l: "lose" };
-let hold = -1;                                       // الدور الجاري (نتيجته مخفية لين تخلص العجلة)
-const paysCount = () => Object.keys(data.pay || {}).length;
-const resCount = () => Object.keys(data.res || {}).length;
-const hasPending = () => paysCount() > resCount();
-const slotsLeft = () => (data.slots ?? data.granted ?? 0) - paysCount();   // الأدوار اللي ضلت (بتزيد لحالها إذا ربح)
-function derivedCoins() {
-  let c = (data.granted || 0) - paysCount();
-  for (const k in (data.res || {})) {
-    if (Number(k) === hold) continue;
-    c += OUTV[data.res[k].v] || 0;
-  }
-  return c;
-}
-let lastCoins = null;
+    let bal = balEnd(st) + n;
+    const outs = [];
+    let first = true;
 
-function paintAvatar(el) {
-  if (data.photo && String(data.photo).startsWith("data:image/")) {
-    el.style.backgroundImage = `url("${data.photo}")`;
-    el.textContent = "";
-  } else {
-    el.style.backgroundImage = "none";
-    el.textContent = (data.name || "؟").trim().charAt(0);
+    while ((first ? bal >= 1 : bal >= 2) && outs.length < 400) {
+      const batch = autoOutcomes(bal);
+
+      outs.push(...batch);
+
+      bal = batch.reduce((a,o) => a + OUTV[o], 0);
+      first = false;
+    }
+
+    await writeSlots(key, st, outs, n);
+
+  } finally {
+    busy.delete(key);
   }
 }
 
-function refreshUI() {
-  $("uname").textContent = data.name || "";
-  const coins = derivedCoins();
-  $("uscore").textContent = `🪙 ${coins}`;
-  if (lastCoins !== null && coins !== lastCoins) {
-    $("uscore").classList.remove("bump"); void $("uscore").offsetWidth; $("uscore").classList.add("bump");
-  }
-  lastCoins = coins;
-  paintAvatar($("avatarBtn"));
-  paintAvatar($("bigAv"));
-  $("pname").textContent = data.name || "";
-  $("pmail").textContent = data.email || "";
-  const left = slotsLeft();
-  const ready = left >= 1 && !hasPending();
-  for (const n of [1, 2]) {
-    $("spin" + n).disabled = !ready || spinning;
-    $("tab" + n).classList.toggle("ready", ready);
-    $("tab" + n).disabled = spinning;
-    if (!spinning) $("spin" + n).textContent = left < 1 ? "🪙 ما عندك أدوار" : "ابدأ";
-  }
-  renderHistory();
-}
+// حذف الأدوار القادمة دون خصم العملات
+async function removeUnplayed(key, all) {
+  if (busy.has(key)) return;
 
-function startGame() {
-  show("game");
-  showWheel(1);
-  if (unsub) unsub();
-  unsub = onValue(ref(db, `students/${myKey}`), snap => {
-    if (!snap.exists()) {
-      alert("حسابك غير مسجّل عند المعلّم، تواصل معه.");
-      signOut(auth);
+  busy.add(key);
+
+  try {
+    const [paySnap,nSnap] = await Promise.all([
+      get(ref(db, `students/${key}/pay`)),
+      get(ref(db, `secret/${key}/n`))
+    ]);
+
+    const pay = paySnap.val() || {};
+    const played = Object.values(pay).filter(v => v === true).length;
+
+    let n = Number(nSnap.val()) || 0;
+
+    if (n <= played) {
+      alert("ما في أدوار قادمة لحذفها");
       return;
     }
-    data = snap.val();
-    if (!data.verified) set(ref(db, `students/${myKey}/verified`), true).catch(() => {});
-    refreshUI();
-    maybeResume();
-  }, err => alert("ما قدرت أقرأ بياناتك: " + err.message));
-}
 
-// ---- الملف الشخصي (صورة فقط) ----
-$("avatarBtn").onclick = () => $("profile").classList.add("show");
-$("closeProfile").onclick = () => $("profile").classList.remove("show");
-$("pickPhoto").onclick = () => $("file").click();
-$("file").onchange = e => {
-  const f = e.target.files[0];
-  if (!f) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    const img = new Image();
-    img.onload = () => {
-      const S = 96, c = document.createElement("canvas");
-      c.width = c.height = S;
-      const m = Math.min(img.width, img.height);
-      c.getContext("2d").drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, S, S);
-      set(ref(db, `students/${myKey}/photo`), c.toDataURL("image/jpeg", 0.75))
-        .catch(err => alert("ما انحفظت الصورة: " + err.message));
-    };
-    img.src = reader.result;
-  };
-  reader.readAsDataURL(f);
-  e.target.value = "";
-};
-$("logout").onclick = () => {
-  if (confirm("تسجيل الخروج؟")) { $("profile").classList.remove("show"); signOut(auth); }
-};
+    const upd = {};
 
-// ---- سجل الأرباح ----
-$("histBtn").onclick = () => $("history").classList.add("show");
-$("closeHistory").onclick = () => $("history").classList.remove("show");
+    while (n > played) {
+      n--;
 
-const OMTXT = { w: "×2", t: "×1", l: "×0" };
-function renderHistory() {
-  const res = data.res || {};
-  const items = Object.keys(res).map(k => ({ n: Number(k), ...res[k] })).filter(it => it.n !== hold).sort((a, b) => b.n - a.n).slice(0, 60);
-  $("hTotal").textContent = derivedCoins();
-  $("hCount").textContent = items.length;
-  const box = $("hList");
-  box.innerHTML = "";
-  if (!items.length) { box.innerHTML = '<div class="empty">ما في ألعاب بعد</div>'; return; }
-  for (const it of items) {
-    const row = document.createElement("div");
-    row.className = "row";
-    const when = new Date(it.t).toLocaleString("ar", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-    const m = OMTXT[it.v] || "?";
-    const resTxt = it.w === 2 ? [m, m, m].join(" ") : m;
-    const d = (OUTV[it.v] || 0) - 1;
-    row.innerHTML = `<div><b>${it.w === 2 ? "🎯 العجلة 2" : "🎡 العجلة 1"}</b><small></small></div>
-      <div class="res"></div><div class="pp ${d > 0 ? "plus" : d < 0 ? "zero" : "neu"}"></div>`;
-    row.querySelector("small").textContent = when;
-    row.querySelector(".res").textContent = resTxt;
-    row.querySelector(".pp").textContent = d > 0 ? "🪙+" + d : d < 0 ? "🪙" + d : "🪙0";
-    box.appendChild(row);
+      upd[`secret/${key}/o/${n}`] = null;
+      upd[`secret/${key}/p/${n}`] = null;
+
+      if (!all) break;
+    }
+
+    upd[`secret/${key}/n`] = n;
+    upd[`students/${key}/slots`] = n;
+
+    // لا نعدّل granted عند حذف دور غير ملعوب
+    await update(ref(db), upd);
+
+  } finally {
+    busy.delete(key);
   }
 }
 
-// ---- مؤثرات الحركة ----
-function pressFx(n) {
-  const b = $("spin" + n);
-  b.classList.remove("pressed"); void b.offsetWidth; b.classList.add("pressed");
-  b.textContent = "🎡 يدور...";
-  if (navigator.vibrate) navigator.vibrate(40);
-  document.querySelectorAll(n === 1 ? "#box1 .wrap" : "#box2 .reelbox").forEach(e => e.classList.add("spinning"));
-}
-function endFx(n) {
-  $("spin" + n).textContent = "ابدأ";
-  document.querySelectorAll(".spinning").forEach(e => e.classList.remove("spinning"));
-}
-function resultFx(kind) {
-  const m = $("msg");
-  m.classList.remove("fx-win", "fx-lose"); void m.offsetWidth;
-  m.classList.add(kind === "lose" ? "fx-lose" : "fx-win");
-  if (kind === "win") { confetti(); if (navigator.vibrate) navigator.vibrate([80, 40, 80]); }
-}
-function showOutcome(o) {
-  const m = $("msg");
-  if (o === "win") { m.textContent = "🎉 ربحت! عملتك صارت ×2"; m.className = "win"; }
-  else if (o === "tie") { m.textContent = "🤝 تعادل! رجعت عملتك ×1"; m.className = "tie"; }
-  else { m.textContent = "😅 خسرت العملة ×0"; m.className = "lose"; }
-  resultFx(o);
-}
-function confetti() {
-  const colors = ["#ffd54a", "#5dff9a", "#ff6b6b", "#6c8cff", "#fff", "#ff9ff3"];
-  for (let i = 0; i < 70; i++) {
-    const c = document.createElement("div");
-    c.className = "confetti";
-    c.style.left = Math.random() * 100 + "vw";
-    c.style.background = colors[i % colors.length];
-    c.style.setProperty("--d", 1.8 + Math.random() * 1.6 + "s");
-    c.style.setProperty("--x", (Math.random() * 160 - 80) + "px");
-    c.style.setProperty("--r", (Math.random() * 900 - 450) + "deg");
-    c.style.borderRadius = Math.random() < .4 ? "50%" : "2px";
-    document.body.appendChild(c);
-    setTimeout(() => c.remove(), 3600);
-  }
+async function resetStudent(key) {
+  await update(ref(db), {
+    [`secret/${key}`]: null,
+    [`students/${key}/pay`]: null,
+    [`students/${key}/res`]: null,
+    [`students/${key}/granted`]: 0,
+    [`students/${key}/slots`]: 0
+  });
 }
 
-$("spin1").onclick = () => play(1);
-$("spin2").onclick = () => play(2);
+function listen() {
+  if (stopStudents) stopStudents();
+  if (stopSecrets) stopSecrets();
 
-// يجرّب النتائج الثلاث: القواعد ما بتقبل إلا النتيجة الصحيحة المحفوظة عند المعلّم
-async function claim(n, w) {
-  for (const v of ["l", "t", "w"]) {
+  stopStudents = onValue(ref(db, "students"), snap => {
+    students = snap.val() || {};
+    render();
+  }, fail);
+
+  stopSecrets = onValue(ref(db, "secret"), snap => {
+    secrets = snap.val() || {};
+    render();
+  }, fail);
+}
+
+function addBtn(parent, text, cls, fn) {
+  const b = document.createElement("button");
+
+  b.textContent = text;
+
+  if (cls) b.className = cls;
+
+  b.onclick = async () => {
+    if (b.disabled) return;
+
+    b.disabled = true;
+
     try {
-      await set(ref(db, `students/${myKey}/res/${n}`), { v, t: Date.now(), w });
-      return v;
-    } catch (e) { /* مو هاي النتيجة */ }
-  }
-  throw new Error("تعذّر تسجيل النتيجة، تأكد من الإنترنت وأعد فتح الصفحة");
+      await fn();
+    } catch (e) {
+      fail(e);
+    } finally {
+      b.disabled = false;
+    }
+  };
+
+  parent.appendChild(b);
 }
 
-async function play(w, resumeN) {
-  if (spinning) return;
-  let n;
-  if (resumeN === undefined) {
-    if (slotsLeft() < 1 || hasPending()) return;
-    n = paysCount();
-  } else {
-    n = resumeN;
-  }
-  spinning = true;
-  hold = n;
-  refreshUI();
-  pressFx(w);
-  $("msg").textContent = "";
-  let v;
-  try {
-    if (resumeN === undefined) await set(ref(db, `students/${myKey}/pay/${n}`), true);   // تُخصم العملة
-    v = await claim(n, w);                                                              // وتُسجَّل النتيجة
-  } catch (e) {
-    spinning = false; hold = -1; endFx(w); refreshUI();
-    alert("ما قدرت أكمل الدور: " + e.message);
+function render() {
+  $("list").innerHTML = "";
+
+  const keys = Object.keys(students).sort((a,b) =>
+    (students[a].name || a).localeCompare(
+      students[b].name || b, "ar"
+    )
+  );
+
+  if (!keys.length) {
+    $("list").innerHTML =
+      '<p style="text-align:center;color:#999">ما في طلاب لسا</p>';
     return;
   }
-  animate(w, v);
-  setTimeout(() => {
-    spinning = false; hold = -1; endFx(w);
-    showOutcome(V2O[v]);
-    refreshUI();
-  }, 6200);
-}
 
-let resuming = false;
-function maybeResume() {
-  if (!spinning && !resuming && hasPending()) {
-    resuming = true;
-    play(current, paysCount() - 1).finally(() => { resuming = false; });
-  }
-}
+  for (const key of keys) {
+    const s = students[key] || {};
+    const sec = secrets[key] || {};
 
-function animate(w, v) {
-  const o = V2O[v];
-  if (w === 1) {
-    const cfg = W[1];
-    const center = o === "lose" ? (Math.random() < 0.5 ? cfg.seg.zero1 : cfg.seg.zero2) : (o === "tie" ? cfg.seg.x1 : cfg.seg.x2);
-    const offset = Math.random() * (cfg.spread * 2) - cfg.spread;
-    const target = ((-(center + offset)) % 360 + 360) % 360;
-    const cur = ((rotation[1] % 360) + 360) % 360;
-    let delta = target - cur;
-    if (delta < 0) delta += 360;
-    rotation[1] += 360 * (6 + Math.floor(Math.random() * 3)) + delta;
-    $("wheel1").style.transform = `rotate(${rotation[1]}deg)`;
-  } else {
-    // العجلة 2: ثلاث عجلات بنفس النتيجة (×2 ×2 ×2 | ×1 ×1 ×1 | ×0 ×0 ×0)
-    const cfg = W[2];
-    const symb = { win: "x2", tie: "x1", lose: "x0" }[o];
-    const durations = [4, 5, 6];
-    for (let i = 0; i < 3; i++) {
-      const el = $("reel" + i);
-      const center = cfg.seg[symb];
-      const offset = Math.random() * (cfg.spread * 2) - cfg.spread;
-      const target = ((-(center + offset)) % 360 + 360) % 360;
-      const cur = ((reelRot[i] % 360) + 360) % 360;
-      let delta = target - cur;
-      if (delta < 0) delta += 360;
-      reelRot[i] += 360 * (5 + i + Math.floor(Math.random() * 3)) + delta;
-      el.style.transitionDuration = durations[i] + "s";
-      el.style.transform = `rotate(${reelRot[i]}deg)`;
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const top = document.createElement("div");
+    top.className = "top";
+
+    const nameArea = document.createElement("span");
+
+    const av = document.createElement("span");
+    av.className = "av";
+
+    if (s.photo && String(s.photo).startsWith("data:image/")) {
+      const im = document.createElement("img");
+      im.src = s.photo;
+      av.appendChild(im);
+    } else {
+      av.textContent = (s.name || key).trim().charAt(0);
     }
+
+    const name = document.createElement("b");
+    name.textContent = s.name || key;
+
+    nameArea.append(av,name);
+
+    const stats = document.createElement("span");
+
+    const coins = document.createElement("span");
+    coins.className = "coins";
+    coins.textContent = `🪙 المخزون: ${derived(s)}`;
+
+    const games = document.createElement("span");
+
+    const completed = Object.keys(resMap(s)).filter(k =>
+      payMap(s)[k] === true
+    ).length;
+
+    games.textContent = ` · 🎮 ${completed}`;
+
+    stats.append(coins,games);
+    top.append(nameArea,stats);
+    card.appendChild(top);
+
+    const played = paidCount(s);
+    const upcoming = [];
+
+    for (let i = played; i < (Number(sec.n) || 0); i++) {
+      upcoming.push(sec.o ? sec.o[i] : null);
+    }
+
+    const box = document.createElement("div");
+    box.className = "sec";
+
+    const t = document.createElement("div");
+    t.className = "t";
+
+    const label = document.createElement("span");
+    label.textContent = `الأدوار القادمة (${upcoming.length}): `;
+
+    const st = document.createElement("span");
+    st.className = "st";
+
+    st.textContent = upcoming.length
+      ? upcoming.map(x => NAMES[x] || "؟").join(" ← ")
+      : "لا شيء";
+
+    t.append(label,st);
+    box.appendChild(t);
+
+    if (pendingKeys(s).length) {
+      const w = document.createElement("div");
+      w.className = "t";
+      w.textContent = "⏳ الطالب دفع عملة ولم تظهر نتيجتها بعد";
+      box.appendChild(w);
+    }
+
+    addBtn(box,"🪙 إعطاء عملات (تلقائي)","",() => giveCoins(key));
+    addBtn(box,"🏆 +دور رابح","win",() => addManual(key,"w"));
+    addBtn(box,"🤝 +دور تعادل","tie",() => addManual(key,"t"));
+    addBtn(box,"💥 +دور خاسر","lose",() => addManual(key,"l"));
+    addBtn(box,"↩ حذف آخر دور","g",() => removeUnplayed(key,false));
+    addBtn(box,"🗑 مسح الأدوار القادمة","g",() => removeUnplayed(key,true));
+
+    card.appendChild(box);
+
+    const cr = document.createElement("div");
+    cr.className = "cred sec";
+
+    const em = document.createElement("span");
+    em.textContent = "📧 " + (s.email || "بدون إيميل");
+
+    const vf = document.createElement("span");
+    vf.className = "vf";
+
+    vf.textContent = s.verified
+      ? "✅ الإيميل مؤكد"
+      : "⏳ لم يؤكد الإيميل بعد";
+
+    cr.append(em,vf);
+    card.appendChild(cr);
+
+    const foot = document.createElement("div");
+    foot.className = "sec";
+
+    addBtn(foot,"تصفير الطالب","g",async () => {
+      if (confirm(`تصفير عملات وأدوار ${s.name || key}؟`)) {
+        await resetStudent(key);
+      }
+    });
+
+    addBtn(foot,"حذف الطالب","r",async () => {
+      if (!confirm(
+        `حذف ${s.name || key}؟ حسابه سيبقى في Firebase Authentication.`
+      )) return;
+
+      await update(ref(db), {
+        [`students/${key}`]: null,
+        [`secret/${key}`]: null
+      });
+    });
+
+    card.appendChild(foot);
+    $("list").appendChild(card);
   }
 }
+
+$("reset").onclick = async () => {
+  if (!confirm("تصفير عملات وأدوار كل الطلاب؟")) return;
+
+  $("reset").disabled = true;
+
+  try {
+    for (const k of Object.keys(students)) {
+      await resetStudent(k);
+    }
+  } catch (e) {
+    fail(e);
+  } finally {
+    $("reset").disabled = false;
+  }
+};
 </script>
 </body>
 </html>
