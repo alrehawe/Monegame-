@@ -100,7 +100,7 @@ button:not(:disabled):active{transform:scale(.92)}
 /* لعبة الكاسات */
 #box3{display:none;flex-direction:column;align-items:center;width:100%}
 .cups{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;width:min(94vw,390px);margin-top:45px;direction:rtl}
-.cup{position:relative;height:130px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;cursor:not-allowed}
+.cup{position:relative;height:130px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
 .cup-base{width:100%;height:75px;border-radius:12px 12px 25px 25px;background:linear-gradient(135deg,#d9e3f0,#8294ad);border:3px solid #fff;box-shadow:0 7px 12px #0006;position:relative;z-index:1}
 .cup-cover{position:absolute;bottom:55px;width:90%;height:75px;border-radius:12px 12px 20px 20px;background:linear-gradient(135deg,#ffd54a,#d99b18);border:3px solid #fff3b0;z-index:3;transform-origin:bottom center;transition:transform .7s ease}
 .cup-ball{position:absolute;bottom:80px;width:45px;height:45px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:bold;color:#222;z-index:2;opacity:0;transform:scale(.3);transition:all .5s ease}
@@ -111,9 +111,6 @@ button:not(:disabled):active{transform:scale(.92)}
 .cup.open .cup-ball{opacity:1;transform:scale(1)}
 .cup.open .cup-empty{opacity:1}
 .cup.moving{animation:cupShuffle .45s ease-in-out infinite alternate}
-.cup.selectable{cursor:pointer}
-.cup.selectable .cup-base{filter:drop-shadow(0 0 5px #ffd54a88)}
-.cup.selected{cursor:default}
 @keyframes cupShuffle{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-17px) rotate(4deg)}}
 
 @media(max-width:380px){
@@ -337,12 +334,6 @@ let lastCoins=null;
 let unsub=null;
 let resuming=false;
 let coinDisplayHold=null;
-
-/* متغيرات اختيار الكاسة */
-let cupsReady=false;
-let cupsResult=null;
-let cupsChosen=-1;
-let cupsResolve=null;
 
 const errText=code=>({
   "auth/invalid-credential":"الإيميل أو كلمة السر غلط",
@@ -800,31 +791,16 @@ async function play(w,resumeN){
     return;
   }
 
-  try{
-    if(w===3){
-      // لعبة الكاسات تنتظر اختيار الطالب قبل إنهاء الدور
-      await animate(w,v);
-    }else{
-      // توقيت الألعاب الأخرى كما كان
-      animate(w,v);
-      await new Promise(resolve=>setTimeout(resolve,6200));
-    }
+  animate(w,v);
 
+  setTimeout(()=>{
     spinning=false;
     hold=-1;
     endFx(w);
     showOutcome(V2O[v]);
     coinDisplayHold=null;
     refreshUI();
-
-  }catch(e){
-    spinning=false;
-    hold=-1;
-    coinDisplayHold=null;
-    endFx(w);
-    refreshUI();
-    alert("صار خطأ أثناء عرض اللعبة: "+e.message);
-  }
+  },6200);
 }
 
 function maybeResume(){
@@ -837,86 +813,35 @@ function maybeResume(){
   play(current,n).finally(()=>{resuming=false;});
 }
 
-/* لعبة الكاسات: خلط ثم انتظار اختيار الطالب */
 function animateCups(v){
-  cupsReady=false;
-  cupsResult=v;
-  cupsChosen=-1;
-
   document.querySelectorAll(".cup").forEach(c=>{
-    c.classList.remove("open","moving","selectable","selected");
-
+    c.classList.remove("open","moving");
     const ball=c.querySelector(".cup-ball");
     ball.className="cup-ball";
     ball.textContent="";
   });
 
-  // يبدأ الخلط، وتبقى جميع الكاسات مغلقة
+  const chosen=Math.floor(Math.random()*4);
+
   document.querySelectorAll(".cup").forEach(c=>c.classList.add("moving"));
 
-  return new Promise(resolve=>{
-    cupsResolve=resolve;
+  setTimeout(()=>{
+    document.querySelectorAll(".cup").forEach(c=>c.classList.remove("moving"));
 
-    setTimeout(()=>{
-      document.querySelectorAll(".cup").forEach(c=>{
-        c.classList.remove("moving");
-      });
+    const cup=$("cup"+chosen);
+    const ball=cup.querySelector(".cup-ball");
 
-      // انتهى الخلط، الآن يستطيع الطالب اختيار كاسة
-      cupsReady=true;
-
-      document.querySelectorAll(".cup").forEach(c=>{
-        c.classList.add("selectable");
-      });
-
-      $("msg").textContent="اختار كاسة وشوف نتيجتك! 👇";
-      $("msg").className="";
-    },5000);
-  });
-}
-
-/* تسجيل الضغط على الكاسات مرة واحدة */
-document.querySelectorAll(".cup").forEach((cup,index)=>{
-  cup.addEventListener("click",()=>{
-    // لا تستقبل الضغط قبل انتهاء الخلط
-    if(!cupsReady)return;
-
-    // يمنع اختيار أكثر من كاسة
-    if(cupsChosen!==-1)return;
-
-    cupsChosen=index;
-    cupsReady=false;
-
-    // إلغاء قابلية الضغط عن جميع الكاسات
-    document.querySelectorAll(".cup").forEach(c=>{
-      c.classList.remove("selectable");
-    });
-
-    const selected=$("cup"+index);
-    const ball=selected.querySelector(".cup-ball");
-
-    // النتيجة المعروضة هي نفسها التي قررها المعلم
-    if(cupsResult==="w"){
+    if(v==="w"){
       ball.classList.add("win");
       ball.textContent="×2";
-    }else if(cupsResult==="t"){
+    }else if(v==="t"){
       ball.classList.add("tie");
       ball.textContent="×1";
     }
-    // في حالة الخسارة تظهر ×0 الموجودة أسفل الكاسة
 
-    selected.classList.add("open","selected");
-
-    if(navigator.vibrate)navigator.vibrate(50);
-
-    // إنهاء انتظار الاختيار، وبعدها ينتهي الدور وتظهر رسالة النتيجة
-    if(typeof cupsResolve==="function"){
-      const resolve=cupsResolve;
-      cupsResolve=null;
-      resolve();
-    }
-  });
-});
+    cup.classList.add("open");
+  },5000);
+}
 
 function animate(w,v){
   const o=V2O[v];
@@ -953,8 +878,7 @@ function animate(w,v){
     }
 
   }else if(w===3){
-    // إرجاع Promise حتى ينتظر play() اختيار الطالب
-    return animateCups(v);
+    animateCups(v);
   }
 }
 </script>
