@@ -6,7 +6,7 @@
 <title>عجلة الحظ</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 30%,#2b2f5c,#0e1024);font-family:Tahoma,Arial,sans-serif;color:#fff;user-select:none;padding:120px 16px 16px}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 30%,#2b2f5c,#0e1024);font-family:Tahoma,Arial,sans-serif;color:#fff;user-select:none;padding:160px 16px 16px}
 input{font-size:20px;padding:14px;border-radius:12px;border:0;width:min(80vw,280px);text-align:center}
 #go{margin-top:12px;padding:14px 40px;font-size:20px;font-weight:bold;border:0;border-radius:30px;background:#ffd54a;cursor:pointer}
 #game{display:none;flex-direction:column;align-items:center}
@@ -33,6 +33,7 @@ input{font-size:20px;padding:14px;border-radius:12px;border:0;width:min(80vw,280
 .spin:disabled{background:#666;color:#aaa;cursor:not-allowed;box-shadow:none;animation:none}
 #msg{margin-top:18px;min-height:34px;font-size:24px;font-weight:bold;text-align:center}
 .win{color:#5dff9a}.lose{color:#ffb4b4}.tie{color:#cfd3ff}
+
 .bar{position:fixed;top:8px;left:8px;right:8px;z-index:5;display:flex;align-items:center;gap:8px;background:#ffffff22;backdrop-filter:blur(6px);border-radius:40px;padding:4px 10px 4px 6px}
 .bar .avatar{width:40px;height:40px;font-size:20px;border-width:2px}
 .avatar{flex:none;width:52px;height:52px;border-radius:50%;border:3px solid #ffd54a;background:#2b2f5c center/cover no-repeat;font-size:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;overflow:hidden;color:#fff}
@@ -73,13 +74,50 @@ input{font-size:20px;padding:14px;border-radius:12px;border:0;width:min(80vw,280
   box-shadow:0 4px 0 #239b5b;
 }
 .tradebtn:active{transform:scale(.94)}
-@media(max-width:380px){
-  .tradebtn{padding:9px 13px;font-size:13px}
-  .bar{gap:5px}
-  .bar .avatar{width:36px;height:36px}
-  .hbtn{padding:7px 8px;font-size:12px}
-  #uscore{font-size:12px;padding:3px 6px}
-  #uname{font-size:12px}
+
+/* عداد المستخدمين النشطين */
+.activebar{
+  position:fixed;
+  top:112px;
+  left:50%;
+  transform:translateX(-50%);
+  z-index:5;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  background:#ffffff18;
+  border:1px solid #ffffff25;
+  border-radius:25px;
+  padding:8px 16px;
+  white-space:nowrap;
+  box-shadow:0 4px 15px #0003;
+}
+.active-number{
+  color:#5dff9a;
+  font-size:19px;
+  font-weight:bold;
+  min-width:48px;
+  text-align:center;
+  display:inline-block;
+  animation:activePulse .8s ease-in-out infinite alternate;
+}
+.active-label{font-size:13px;font-weight:bold;color:#fff}
+.active-dot{
+  width:9px;
+  height:9px;
+  background:#5dff9a;
+  border-radius:50%;
+  box-shadow:0 0 10px #5dff9a;
+  animation:dotPulse 1s infinite;
+}
+@keyframes activePulse{
+  from{transform:scale(.85)}
+  to{transform:scale(1.2)}
+}
+@keyframes dotPulse{
+  0%,100%{opacity:1}
+  50%{opacity:.35}
 }
 
 .ov{display:none;position:fixed;inset:0;background:#000b;z-index:10;align-items:center;justify-content:center;padding:14px}
@@ -123,6 +161,14 @@ button:not(:disabled):active{transform:scale(.92)}
 .confetti{position:fixed;top:-20px;width:10px;height:14px;z-index:50;pointer-events:none;animation:fall var(--d) ease-in forwards}
 @keyframes fall{to{transform:translate(var(--x),105vh) rotate(var(--r));opacity:.9}}
 @keyframes sheetIn{from{transform:translateY(20px) scale(.95);opacity:0}to{transform:none;opacity:1}}
+@media(max-width:380px){
+  .tradebtn{padding:9px 13px;font-size:13px}
+  .bar{gap:5px}
+  .bar .avatar{width:36px;height:36px}
+  .hbtn{padding:7px 8px;font-size:12px}
+  #uscore{font-size:12px;padding:3px 6px}
+  #uname{font-size:12px}
+}
 @media(prefers-reduced-motion:reduce){.spin:not(:disabled),.wrap.spinning,.reelbox.spinning,.confetti{animation:none}}
 </style>
 </head>
@@ -142,7 +188,7 @@ window.addEventListener("unhandledrejection",e=>showErr("PROMISE: "+(e.reason?.m
 <div id="login" style="text-align:center;display:none">
   <h1>🎡 عجلة الحظ</h1>
   <input id="fname" placeholder="اسمك الكامل" maxlength="30" style="display:none;direction:rtl">
-  <input id="email" type="email" placeholder="إيميل المدرسة" autocomplete="username">
+  <input id="email" type="email" placeholder="ادخل ايميلك" autocomplete="username">
   <input id="pass" type="password" placeholder="كلمة السر" autocomplete="current-password">
   <button id="go" style="margin-top:14px">دخول</button>
   <div id="lerr" style="margin-top:10px;min-height:22px"></div>
@@ -171,10 +217,15 @@ window.addEventListener("unhandledrejection",e=>showErr("PROMISE: "+(e.reason?.m
     <button class="hbtn" id="histBtn">📜 سجل</button>
   </div>
 
-  <!-- أزرار شراء وبيع العملات -->
   <div class="tradebar">
     <a class="tradebtn" href="https://t.me/j0_i7" target="_blank" rel="noopener noreferrer">🪙 شراء عملات</a>
     <a class="tradebtn sell" href="https://t.me/j0_i7" target="_blank" rel="noopener noreferrer">💰 بيع العملات</a>
+  </div>
+
+  <div class="activebar">
+    <span class="active-dot"></span>
+    <span class="active-number" id="activeNumber">1537</span>
+    <span class="active-label">مستخدم نشط</span>
   </div>
 
   <div id="box1" style="display:flex;flex-direction:column;align-items:center">
@@ -272,6 +323,22 @@ const auth=getAuth(app);
 const db=getDatabase(app);
 const $=id=>document.getElementById(id);
 
+/* عداد عشوائي بصري، وليس إحصائية حقيقية */
+function updateActiveNumber(){
+  const el=$("activeNumber");
+  if(!el)return;
+
+  const number=Math.floor(Math.random()*1001)+1000;
+  el.textContent=number;
+
+  el.style.animation="none";
+  void el.offsetWidth;
+  el.style.animation="activePulse .8s ease-in-out infinite alternate";
+}
+
+updateActiveNumber();
+setInterval(updateActiveNumber,1000);
+
 const SCHOOL_DOMAIN="";
 
 const W={
@@ -294,7 +361,7 @@ let lastCoins=null;
 let unsub=null;
 let resuming=false;
 
-/* تثبيت الرصيد المعروض طوال دوران العجلة */
+/* تثبيت الرصيد المعروض أثناء الدوران */
 let coinDisplayHold=null;
 
 const errText=code=>({
@@ -325,7 +392,7 @@ function setMode(m){
   signup=m;
   $("fname").style.display=m?"block":"none";
   $("go").textContent=m?"إنشاء حساب":"دخول";
-  $("switch").textContent=m?"عندي حساب؟ سجّل دخول":"ما عندي حساب؟ أنشئ حساب";
+  $("switch").textContent=m?"عندك حساب؟ سجّل دخول":"ما عندك حساب؟ أنشئ حساب";
   $("forgot").style.display=m?"none":"";
   $("lerr").textContent="";
 }
@@ -344,7 +411,7 @@ $("go").onclick=async()=>{
   }
 
   if(signup&&SCHOOL_DOMAIN&&!email.toLowerCase().endsWith("@"+SCHOOL_DOMAIN)){
-    say($("lerr"),"لازم تستخدم إيميل المدرسة (@" + SCHOOL_DOMAIN + ")");
+    say($("lerr"),"لازم تستخدم إيميلك (@" + SCHOOL_DOMAIN + ")");
     return;
   }
 
@@ -441,7 +508,7 @@ function route(user){
       unsub=null;
     }
 
-    $("vtext").textContent=`أرسلنا رابط تأكيد إلى ${user.email}. افتح بريدك (وشوف مجلد السبام كمان) واضغط على الرابط، وبعدها ارجع لهون.`;
+    $("vtext").textContent=`أرسلنا رابط تأكيد إلى ${user.email}. افتح بريدك (وشوف مجلد السبام كمان) واضغط على الرابط و اكد تسجيل الدخول ، وبعدها ارجع لهون.`;
     $("vmsg").textContent="";
     show("verify");
     return;
@@ -481,7 +548,6 @@ function showWheel(n){
 $("tab1").onclick=()=>showWheel(1);
 $("tab2").onclick=()=>showWheel(2);
 
-// عدّ الأدوار المدفوعة فقط
 function paidKeys(){
   return Object.keys(data.pay||{}).filter(k=>data.pay[k]===true);
 }
@@ -499,13 +565,11 @@ function pendingKeys(){
 
 const hasPending=()=>pendingKeys().length>0;
 
-// عدد الأدوار يعتمد على slots فقط
 function slotsLeft(){
   const slots=Number(data.slots)||0;
   return Math.max(0,slots-paysCount());
 }
 
-// اختيار أول دور غير مدفوع ضمن الأدوار الممنوحة
 function nextAvailableN(){
   const pay=data.pay||{};
   const slots=Number(data.slots)||0;
@@ -517,7 +581,6 @@ function nextAvailableN(){
   return slots;
 }
 
-// حساب العملات
 function derivedCoins(){
   let c=(Number(data.granted)||0)-paysCount();
 
@@ -550,7 +613,6 @@ function paintAvatar(el){
 function refreshUI(){
   $("uname").textContent=data.name||"";
 
-  // أثناء الدور نعرض الرصيد المحفوظ قبل بداية الحركة
   const coins=coinDisplayHold!==null
     ?coinDisplayHold
     :derivedCoins();
@@ -595,7 +657,7 @@ function startGame(){
 
   unsub=onValue(ref(db,`students/${myKey}`),snap=>{
     if(!snap.exists()){
-      alert("حسابك غير مسجّل عند المعلّم، تواصل معه.");
+      alert("حسابك غير مسجّل ، تواصل معنا.");
       signOut(auth);
       return;
     }
@@ -679,7 +741,6 @@ function renderHistory(){
     .sort((a,b)=>b.n-a.n)
     .slice(0,60);
 
-  // تثبيت إجمالي العملات في السجل أثناء الدور أيضاً
   $("hTotal").textContent=coinDisplayHold!==null
     ?coinDisplayHold
     :derivedCoins();
@@ -771,15 +832,15 @@ function showOutcome(o){
   const m=$("msg");
 
   if(o==="win"){
-    m.textContent="🎉 ربحت! عملتك صارت ×2";
+    m.textContent=" ربحت! عملتك صارت ×2 مبروك جرب مرة تانية احتمال ربحك مضاعف";
     m.className="win";
 
   }else if(o==="tie"){
-    m.textContent="🤝 تعادل! رجعت عملتك ×1";
+    m.textContent=" تعادل! رجعت عملتك ×1";
     m.className="tie";
 
   }else{
-    m.textContent="😅 خسرت العملة ×0";
+    m.textContent=" خسرت العملة ×0";
     m.className="lose";
   }
 
@@ -811,7 +872,6 @@ function confetti(){
 $("spin1").onclick=()=>play(1);
 $("spin2").onclick=()=>play(2);
 
-// تسجيل النتيجة
 async function claim(n,w){
   for(const v of ["l","t","w"]){
     try{
@@ -834,14 +894,12 @@ async function play(w,resumeN){
 
   if(resumeN===undefined){
     if(slotsLeft()<1||hasPending())return;
-
     n=nextAvailableN();
-
   }else{
     n=resumeN;
   }
 
-  // حفظ الرصيد الظاهر قبل أي تغيير
+  // تثبيت الرصيد قبل بداية الدور
   coinDisplayHold=derivedCoins();
 
   spinning=true;
@@ -855,19 +913,15 @@ async function play(w,resumeN){
   let v;
 
   try{
-    // تسجيل الدفع مرة واحدة فقط
     if(resumeN===undefined){
       await set(ref(db,`students/${myKey}/pay/${n}`),true);
     }
 
-    // معرفة النتيجة وتجهيز الحركة
     v=await claim(n,w);
 
   }catch(e){
     spinning=false;
     hold=-1;
-
-    // في حال فشل الدور نعيد الرصيد الحقيقي
     coinDisplayHold=null;
 
     endFx(w);
@@ -877,10 +931,9 @@ async function play(w,resumeN){
     return;
   }
 
-  // تبدأ حركة العجلة بعد معرفة النتيجة
   animate(w,v);
 
-  // انتظار انتهاء حركة العجلة قبل تحديث الرصيد
+  // مدة الانتظار 6.2 ثانية
   setTimeout(()=>{
     spinning=false;
     hold=-1;
@@ -888,9 +941,8 @@ async function play(w,resumeN){
     endFx(w);
     showOutcome(V2O[v]);
 
-    // الآن يظهر الرصيد الجديد
+    // تحديث الرصيد بعد انتهاء الدور
     coinDisplayHold=null;
-
     refreshUI();
 
   },6200);
